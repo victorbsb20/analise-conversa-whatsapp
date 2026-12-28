@@ -197,8 +197,9 @@
   .insight p{margin:0; color:var(--muted); font-size:.95rem}
   .insight.coral .tag{color:var(--coral)} .insight.violet .tag{color:var(--violet)}
 
-  .records{display:grid; grid-template-columns:repeat(2,1fr); gap:14px}
-  @media (max-width:700px){ .records{grid-template-columns:1fr} }
+  .records{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+  @media (max-width:900px){ .records{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:560px){ .records{grid-template-columns:1fr} }
   .record{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow)}
   .record .l{color:var(--muted); font-weight:800; font-size:.84rem; text-transform:uppercase; letter-spacing:.06em}
   .record .v{font-family:"Bricolage Grotesque",sans-serif; font-size:1.55rem; font-weight:800; margin:6px 0 2px; line-height:1.15}
@@ -234,7 +235,101 @@
   .copied{color:var(--green); font-weight:800; margin-top:12px; display:none}
   .copied.show{display:block}
 
+  /* ---------- v2: hero mock, sintonia, heatmap, ranking, stories ---------- */
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:34px;align-items:center}
+  @media (max-width:860px){ .hero-grid{grid-template-columns:1fr} .phone-mock{margin:0 auto} }
+  @media (max-width:640px){ .phone-mock{width:min(260px,84vw)} .phone-screen .bubble{display:none} .phone-screen .pm-names{margin-bottom:4px} }
+  .phone-mock{
+    width:min(300px,86vw);border-radius:38px;padding:14px;background:var(--ink);
+    box-shadow:var(--shadow);transform:rotate(2.5deg);
+  }
+  @media (prefers-color-scheme: dark){ .phone-mock{background:#1d3a2b} }
+  .phone-screen{
+    border-radius:28px;padding:18px 16px 20px;color:#fff;overflow:hidden;
+    background:radial-gradient(300px 200px at 110% -10%, rgba(200,241,105,.5), transparent 60%),
+               linear-gradient(165deg,#12a150,#0b5c33 75%);
+  }
+  .phone-screen .pm-tag{display:inline-block;background:var(--amber);color:#3a2703;font-weight:800;font-size:.72rem;padding:3px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em}
+  .phone-screen .pm-names{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.35rem;margin:10px 0 12px}
+  .bubble{max-width:82%;padding:8px 12px;border-radius:16px;font-size:.86rem;font-weight:600;margin-bottom:8px;line-height:1.35}
+  .bubble.them{background:rgba(255,255,255,.92);color:#0b2e25;border-bottom-left-radius:5px}
+  .bubble.me{background:#c8f169;color:#0b2e25;margin-left:auto;border-bottom-right-radius:5px}
+  .pm-stats{display:flex;gap:8px;margin-top:14px}
+  .pm-stats div{flex:1;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:9px 6px;text-align:center}
+  .pm-stats b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:1.02rem;line-height:1.1}
+  .pm-stats span{font-size:.68rem;font-weight:700;opacity:.9}
+  .bars .bar{transform-origin:bottom;animation:grow .7s ease both}
+  @keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  .insight,.record,.stat{transition:transform .15s ease}
+  .insight:hover,.record:hover{transform:translateY(-3px)}
+
+  .sintonia{display:grid;grid-template-columns:190px 1fr;gap:26px;align-items:center}
+  @media (max-width:640px){ .sintonia{grid-template-columns:1fr;justify-items:center;text-align:center} .sintonia .breakdown{width:100%;text-align:left} }
+  .ring-wrap{position:relative;width:170px;height:170px}
+  .ring-wrap svg{transform:rotate(-90deg)}
+  .ring-bg{fill:none;stroke:var(--line);stroke-width:15}
+  .ring-fg{fill:none;stroke:url(#ringGrad);stroke-width:15;stroke-linecap:round;transition:stroke-dashoffset 1s ease}
+  .ring-center{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+  .ring-center .score{font-family:"Bricolage Grotesque",sans-serif;font-size:3rem;font-weight:800;line-height:1}
+  .ring-center .of{color:var(--muted);font-weight:700;font-size:.85rem}
+  .sintonia h3{font-size:1.5rem;margin-bottom:6px}
+  .sintonia .verdict{color:var(--muted);margin:0 0 18px;max-width:56ch}
+  .breakdown{display:grid;gap:11px}
+  .bd-row{display:grid;grid-template-columns:128px 1fr 42px;gap:10px;align-items:center;font-size:.9rem}
+  @media (max-width:420px){ .bd-row{grid-template-columns:104px 1fr 38px} }
+  .bd-row .bd-name{font-weight:700}
+  .bd-row .val{font-family:"IBM Plex Mono",monospace;font-weight:600;text-align:right}
+  .sintonia .fine-print{grid-column:1/-1;color:var(--muted);font-size:.84rem;margin:0}
+
+  .podium{display:flex;align-items:flex-end;gap:12px;margin:8px 0 20px}
+  .podium .pod{flex:1;text-align:center;min-width:0}
+  .podium .pod .pod-name{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .podium .pod .pod-count{color:var(--muted);font-weight:700;font-size:.88rem;margin-bottom:8px}
+  .podium .pod .pod-block{border-radius:16px 16px 0 0;display:grid;place-items:center;color:#fff;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.5rem}
+  .rank-rows{display:grid;gap:8px}
+  .rank-row{display:flex;align-items:center;gap:11px;flex-wrap:wrap;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+  .rank-row .pos{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--muted);min-width:30px}
+  .rank-row .name{font-weight:800}
+  .rank-row .meta{color:var(--muted);font-weight:600;font-size:.9rem}
+
+  .heatmap{display:grid;gap:3px}
+  .hm-row{display:grid;grid-template-columns:38px repeat(24,1fr);gap:3px;align-items:center}
+  .hm-row .hm-day{font-size:.78rem;font-weight:700;color:var(--muted)}
+  .hm-cell{height:17px;border-radius:4px;background:var(--card2);border:1px solid var(--line)}
+  @media (max-width:560px){ .hm-cell{height:13px;border-radius:3px} .hm-row{grid-template-columns:30px repeat(24,1fr);gap:2px} }
+  .hm-axis{display:grid;grid-template-columns:38px repeat(24,1fr);gap:3px;margin-top:6px}
+  @media (max-width:560px){ .hm-axis{grid-template-columns:30px repeat(24,1fr);gap:2px} }
+  .hm-axis span{font-size:.66rem;color:var(--muted);font-family:"IBM Plex Mono",monospace}
+  .hm-legend{display:flex;align-items:center;gap:9px;margin-top:12px;color:var(--muted);font-size:.84rem;font-weight:600}
+  .hm-legend .grad{width:130px;height:10px;border-radius:999px;background:linear-gradient(90deg,var(--card2),#1fbf63)}
+
+  .aff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:11px}
+  .aff-cell{background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:15px 8px;text-align:center}
+  .aff-cell .v{font-family:"Bricolage Grotesque",sans-serif;font-size:1.45rem;font-weight:800;line-height:1.1}
+  .aff-cell .l{font-weight:700;font-size:.86rem;margin-top:2px}
+  .aff-cell .who{color:var(--muted);font-size:.78rem;font-weight:600;margin-top:3px;word-break:break-word}
+  .dist{display:grid;gap:10px}
+  .dist-row{display:grid;grid-template-columns:96px 1fr 52px;gap:10px;align-items:center;font-size:.9rem}
+  .dist-row .d-name{font-weight:700}
+  .dist-row .val{font-family:"IBM Plex Mono",monospace;font-weight:600;text-align:right}
+
+  .format-toggle{display:inline-flex;background:var(--card2);border:1.5px solid var(--line);border-radius:999px;padding:4px;gap:4px;margin-bottom:20px;flex-wrap:wrap}
+  .format-toggle button{border:none;background:transparent;border-radius:999px;padding:9px 18px;font-weight:800;color:var(--muted);min-height:40px}
+  .format-toggle button[aria-pressed="true"]{background:var(--green);color:#fff}
+  @media (prefers-color-scheme: dark){ .format-toggle button[aria-pressed="true"]{color:#06281a} }
+  .wrapped-card.stories{aspect-ratio:9/16;min-height:0;padding:13% 26px 11%}
+  .wrapped-card .wc-extra{display:none}
+  .wrapped-card.stories .wc-extra{display:flex}
+  .wrapped-card.stories .wc-total .num{font-size:clamp(3rem,12vw,3.9rem)}
+  .wrapped-actions .btn-row{margin-bottom:12px}
+  .share-note{color:var(--muted);font-size:.9rem;margin:2px 0 0}
+
   footer{margin-top:56px; text-align:center; color:var(--muted); font-size:.9rem}
+  @media print{
+    .hero .drop,.wrapped-actions,.format-toggle,#againBtn,footer{display:none!important}
+    body{background:#fff}
+    .panel,.stat,.chart-box,.insight,.record{box-shadow:none}
+  }
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
@@ -246,8 +341,26 @@
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       100% no seu aparelho · nada é enviado
     </span>
-    <h1>Sua conversa do WhatsApp, <span class="hl">em números</span>.</h1>
-    <p class="lead">Quem manda mais mensagem, quem responde mais rápido, quem puxa assunto, os emojis favoritos, quantos “te amo” já rolaram — tudo calculado <strong>aqui mesmo, no seu celular ou computador</strong>. Sem cadastro, sem assinatura e sem entregar sua conversa pra ninguém.</p>
+    <div class="hero-grid">
+      <div>
+        <h1>Sua conversa do WhatsApp, <span class="hl">em números</span>.</h1>
+        <p class="lead">Quem manda mais mensagem, quem responde mais rápido, quem puxa assunto, o índice de sintonia, os emojis favoritos e quantos “te amo” já rolaram — vale pra conversa a dois ou em grupo, tudo calculado <strong>aqui mesmo, no seu celular ou computador</strong>. Sem cadastro, sem assinatura e sem entregar sua conversa pra ninguém.</p>
+      </div>
+      <div class="phone-mock" aria-hidden="true">
+        <div class="phone-screen">
+          <span class="pm-tag">exemplo</span>
+          <div class="pm-names">Luna &amp; Rafa</div>
+          <div class="bubble them">você viu quantas mensagens a gente já trocou?</div>
+          <div class="bubble me">deve ser umas mil…</div>
+          <div class="bubble them">errou feio 😁 joga o arquivo aí</div>
+          <div class="pm-stats">
+            <div><b>12.480</b><span>mensagens</span></div>
+            <div><b>87</b><span>sintonia</span></div>
+            <div><b>214×</b><span>“te amo”</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <div class="drop" id="drop">
       <div class="icon" aria-hidden="true">
@@ -261,6 +374,7 @@
           Escolher arquivo
         </button>
         <button class="btn btn-ghost" id="exampleBtn" type="button">Testar com conversa de exemplo</button>
+        <button class="btn btn-ghost" id="exampleGroupBtn" type="button">Exemplo em grupo</button>
       </div>
       <input class="sr-only" type="file" id="fileInput" accept=".zip,.txt,text/plain,application/zip" aria-label="Arquivo da conversa exportada do WhatsApp">
       <p class="fine">O exemplo é uma conversa fictícia, criada só pra você ver como o relatório fica.</p>
@@ -295,6 +409,12 @@
         <span class="chip">Dia mais intenso</span>
         <span class="chip">Maior silêncio</span>
         <span class="chip">Evolução por mês</span>
+        <span class="chip">Índice de sintonia</span>
+        <span class="chip">Ranking do grupo</span>
+        <span class="chip">Sequência de dias</span>
+        <span class="chip">Mapa de calor</span>
+        <span class="chip">Cartão Stories 9:16</span>
+        <span class="chip">Relatório em PDF</span>
       </div>
       <p class="note lock-note">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2" stroke="currentColor" stroke-width="2.2"/><path d="M8 10.5V8a4 4 0 118 0v2.5" stroke="currentColor" stroke-width="2.2"/></svg>
@@ -316,10 +436,21 @@
     <div class="big-stats" id="bigStats"></div>
 
     <div class="panel section">
+      <div class="sintonia" id="sintoniaBox"></div>
+    </div>
+
+    <div class="panel section">
       <h3 style="font-size:1.35rem">Quem fala mais</h3>
       <p class="desc" style="color:var(--muted);margin:4px 0 14px;font-size:.95rem">Divisão das mensagens entre as pessoas da conversa.</p>
       <div class="split-bar" id="splitBar"></div>
       <div class="person-rows" id="personRows"></div>
+    </div>
+
+    <div class="panel section" id="groupSection" style="display:none">
+      <h3 style="font-size:1.35rem">Ranking do grupo</h3>
+      <p class="desc" style="color:var(--muted);margin:4px 0 16px;font-size:.95rem" id="groupDesc"></p>
+      <div class="podium" id="podium"></div>
+      <div class="rank-rows" id="rankRows"></div>
     </div>
 
     <div class="section">
@@ -349,6 +480,14 @@
     </div>
 
     <div class="chart-box section">
+      <h3>Mapa de calor da conversa</h3>
+      <p class="desc" id="heatmapDesc"></p>
+      <div class="heatmap" id="heatmap" role="img" aria-label="Mapa de calor de mensagens por dia da semana e hora"></div>
+      <div class="hm-axis" id="heatmapAxis"></div>
+      <div class="hm-legend"><span>menos mensagens</span><span class="grad"></span><span>mais mensagens</span></div>
+    </div>
+
+    <div class="chart-box section">
       <h3>Evolução por mês</h3>
       <p class="desc" id="monthsDesc"></p>
       <div class="bars" id="monthsChart" role="img" aria-label="Gráfico de mensagens por mês"></div>
@@ -368,6 +507,20 @@
       </div>
     </div>
 
+    <div class="grid-2">
+      <div class="panel">
+        <h2>Carinho em palavras</h2>
+        <p class="desc" style="color:var(--muted);margin:0 0 16px;font-size:.95rem">Quantas vezes cada uma apareceu na conversa.</p>
+        <div class="aff-grid" id="affectionGrid"></div>
+      </div>
+      <div class="panel">
+        <h2>Como vocês respondem</h2>
+        <p class="desc" style="color:var(--muted);margin:0 0 16px;font-size:.95rem" id="distDesc"></p>
+        <div class="dist" id="responseDist"></div>
+        <p class="note" id="mediaTypesNote"></p>
+      </div>
+    </div>
+
     <div class="section">
       <h3>Recordes da conversa</h3>
       <p class="desc">Os extremos: o dia que pegou fogo e o silêncio mais longo.</p>
@@ -375,18 +528,27 @@
     </div>
 
     <div class="panel section">
+      <div class="format-toggle" role="group" aria-label="Formato do cartão">
+        <button type="button" id="fmtFeed" aria-pressed="true">Cartão 4:5</button>
+        <button type="button" id="fmtStories" aria-pressed="false">Stories 9:16</button>
+      </div>
       <div class="wrapped-wrap">
         <div class="wrapped-card" id="wrappedCard" aria-label="Cartão de resumo da conversa"></div>
         <div class="wrapped-actions">
           <h3>Cartão pra guardar ou mandar pra pessoa</h3>
-          <p>Baixe o cartão em imagem (PNG) ou copie o resumo em texto. A imagem é gerada aqui no seu aparelho, igual ao resto da análise.</p>
+          <p>Baixe o cartão em imagem (PNG) no formato 4:5 ou Stories 9:16 (1080×1920, pronto pro Instagram e pro status do WhatsApp), compartilhe direto pelo aparelho, copie o resumo em texto ou baixe o relatório completo em PDF. Tudo é gerado aqui no seu aparelho, igual ao resto da análise.</p>
           <div class="btn-row">
             <button class="btn btn-primary" id="downloadBtn" type="button">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v12m0 0l4.5-4.5M12 16L7.5 11.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2.5A1.5 1.5 0 005.5 21h13a1.5 1.5 0 001.5-1.5V17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-              Baixar cartão (PNG)
+              <span id="downloadLabel">Baixar cartão (PNG)</span>
             </button>
+            <button class="btn btn-ghost" id="shareBtn" type="button" style="display:none">Compartilhar</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-ghost" id="pdfBtn" type="button">Baixar relatório (PDF)</button>
             <button class="btn btn-ghost" id="copyBtn" type="button">Copiar resumo</button>
           </div>
+          <p class="share-note" id="shareNote"></p>
           <div class="copied" id="copied">Resumo copiado.</div>
         </div>
       </div>
@@ -418,6 +580,7 @@
   ).split(/\s+/).forEach(function(w){ STOPWORDS[w] = true; });
 
   var current = null; // stats object
+  var cardFormat = "feed"; // "feed" (4:5) ou "stories" (9:16)
 
   function $(id){ return document.getElementById(id); }
   function esc(s){
@@ -561,6 +724,22 @@
   var RE_LAUGH = /(k{3,}|rs{2,}|ha(ha)+|he(he)+|hue(hue)+|kakaka)/i;
   var RE_TE_AMO = /te\s*amo/gi;
   var RE_EMOJI = /\p{Extended_Pictographic}(?:\uFE0F)?(?:[\u{1F3FB}-\u{1F3FF}])?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F)?(?:[\u{1F3FB}-\u{1F3FF}])?)*/gu;
+  var AFFECTION_DEFS = [
+    {key:"amor", label:"amor", re:/\bamor\b/gi},
+    {key:"vida", label:"vida", re:/\bvida\b/gi},
+    {key:"saudade", label:"saudade", re:/\bsaudades?\b/gi},
+    {key:"bomDia", label:"bom dia", re:/\bbom dia\b/gi},
+    {key:"boaNoite", label:"boa noite", re:/\bboa noite\b/gi}
+  ];
+  function classifyMedia(text){
+    if (/figurinha|sticker/i.test(text)) return "Figurinhas";
+    if (/gif/i.test(text)) return "GIFs";
+    if (/[aá]udio|audio/i.test(text)) return "Áudios";
+    if (/v[ií]deo|video/i.test(text)) return "Vídeos";
+    if (/imagem|foto|image|photo/i.test(text)) return "Fotos";
+    if (/documento|document|arquivo|file/i.test(text)) return "Documentos";
+    return "Mídia (tipo não informado)";
+  }
 
   function computeStats(messages){
     var people = {};   // name -> stats
@@ -570,7 +749,9 @@
         people[name] = {
           name:name, count:0, words:0, textMsgs:0, media:0, deleted:0, laughs:0,
           questions:0, questionMarks:0, teAmo:0, emojis:0, emojiMap:{}, wordMap:{},
-          starters:0, responseTimes:[], night:0
+          starters:0, responseTimes:[], night:0,
+          chars:0, links:0, runs:0, maxRun:0, longest:null,
+          mediaTypes:{}, affection:{amor:0, vida:0, saudade:0, bomDia:0, boaNoite:0}
         };
         order.push(name);
       }
@@ -584,13 +765,27 @@
     var allWords = {};
     var allEmojis = {};
     var longestSilence = {seconds:0, from:null, to:null};
+    var heatmap = [];
+    for (var hw = 0; hw < 7; hw++) heatmap.push(new Array(24).fill(0));
+    var responseAll = [];
+    var mediaTypes = {};
+    var affectionTotals = {amor:0, vida:0, saudade:0, bomDia:0, boaNoite:0};
+    var totalWords = 0, totalChars = 0;
+    var longestMsg = null;
+    var runSender = null, runLen = 0;
+    var maxBurst = {count:0, name:""};
 
     messages.forEach(function(msg, idx){
       var p = person(msg.sender);
       p.count++;
+      if (msg.sender === runSender){ runLen++; }
+      else { runSender = msg.sender; runLen = 1; p.runs++; }
+      if (runLen > p.maxRun) p.maxRun = runLen;
+      if (runLen > maxBurst.count) maxBurst = {count:runLen, name:p.name};
       var d = msg.date;
       hours[d.getHours()]++;
       weekdays[d.getDay()]++;
+      heatmap[d.getDay()][d.getHours()]++;
       if (d.getHours() < 5) p.night++;
       var dayKey = d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
       dayCounts[dayKey] = (dayCounts[dayKey] || 0) + 1;
@@ -600,8 +795,18 @@
       var text = msg.text;
       var isMedia = RE_MEDIA.test(text);
       var isDeleted = RE_DELETED.test(text);
-      if (isMedia) p.media++;
+      if (isMedia){
+        p.media++;
+        var mType = classifyMedia(text);
+        p.mediaTypes[mType] = (p.mediaTypes[mType] || 0) + 1;
+        mediaTypes[mType] = (mediaTypes[mType] || 0) + 1;
+      }
       if (isDeleted) p.deleted++;
+      p.links += (text.match(/https?:\/\/|www\./gi) || []).length;
+      AFFECTION_DEFS.forEach(function(def){
+        var hits = text.match(def.re);
+        if (hits){ p.affection[def.key] += hits.length; affectionTotals[def.key] += hits.length; }
+      });
       if (RE_LAUGH.test(text)) p.laughs++;
       var qm = (text.match(/\?/g) || []).length;
       if (qm > 0){ p.questions++; p.questionMarks += qm; }
@@ -624,6 +829,11 @@
         // tokens already accent-stripped; count real words
         var realWords = (text.match(/\S+/g) || []).length;
         p.words += realWords;
+        totalWords += realWords;
+        p.chars += text.length;
+        totalChars += text.length;
+        if (!p.longest || realWords > p.longest.words) p.longest = {words:realWords, chars:text.length, date:d};
+        if (!longestMsg || realWords > longestMsg.words) longestMsg = {words:realWords, chars:text.length, date:d, name:p.name};
         tokens.forEach(function(t){
           t = t.replace(/^'+|'+$/g, "");
           if (t.length < 3 || STOPWORDS[t]) return;
@@ -643,6 +853,7 @@
           p.starters++;
         } else if (prev.sender !== msg.sender && gapSec >= 0){
           p.responseTimes.push(gapSec);
+          responseAll.push(gapSec);
         }
       }
     });
@@ -659,6 +870,7 @@
         : null;
       p.topEmoji = topEntry(p.emojiMap);
       p.topWord = topEntry(p.wordMap);
+      p.avgRun = p.runs ? p.count / p.runs : 0;
     });
 
     var first = messages[0].date, last = messages[messages.length - 1].date;
@@ -685,6 +897,13 @@
       if (streak > bestStreak) bestStreak = streak;
     }
 
+    // current streak: consecutive days ending on the last day with messages
+    var daySet = {};
+    dayNums.forEach(function(n){ daySet[n] = true; });
+    var currentStreak = 0;
+    var lastDayNum = dayNums[dayNums.length - 1];
+    while (daySet[lastDayNum - currentStreak]) currentStreak++;
+
     // months filled
     var months = [];
     var cursor = new Date(first.getFullYear(), first.getMonth(), 1);
@@ -701,7 +920,7 @@
     var peakHour = hours.indexOf(Math.max.apply(null, hours));
     var peakWeekday = weekdays.indexOf(Math.max.apply(null, weekdays));
 
-    return {
+    var result = {
       total: messages.length, first:first, last:last, spanDays:spanDays, activeDays:activeDays,
       perDay: messages.length / spanDays,
       people: sortedPeople, hours:hours, weekdays:weekdays, months:months, bestMonth:bestMonth,
@@ -710,7 +929,104 @@
       totalEmojis: sortedPeople.reduce(function(s,p){ return s + p.emojis; }, 0),
       totalTeAmo: sortedPeople.reduce(function(s,p){ return s + p.teAmo; }, 0),
       totalMedia: sortedPeople.reduce(function(s,p){ return s + p.media; }, 0),
-      bestDay:bestDay, longestSilence:longestSilence, bestStreak:bestStreak
+      bestDay:bestDay, longestSilence:longestSilence, bestStreak:bestStreak,
+      heatmap:heatmap, responseAll:responseAll, mediaTypes:mediaTypes,
+      affection:affectionTotals, totalWords:totalWords, totalChars:totalChars,
+      longestMsg:longestMsg, maxBurst:maxBurst, currentStreak:currentStreak,
+      firstSender:messages[0].sender, lastSender:messages[messages.length - 1].sender,
+      totalLinks: sortedPeople.reduce(function(s2,p2){ return s2 + p2.links; }, 0),
+      totalLaughs: sortedPeople.reduce(function(s2,p2){ return s2 + p2.laughs; }, 0),
+      totalDeleted: sortedPeople.reduce(function(s2,p2){ return s2 + p2.deleted; }, 0)
+    };
+    result.sintonia = computeSintonia(result);
+    return result;
+  }
+
+  /* Fun index (0-100) from balance, speed, constancy, affection and initiative. */
+  function computeSintonia(st){
+    var people = st.people;
+    function entropyScore(values){
+      var total = values.reduce(function(x,y){ return x+y; }, 0);
+      if (!total || values.length < 2) return null;
+      var h = 0;
+      values.forEach(function(v){
+        if (v > 0){ var pr = v / total; h -= pr * Math.log(pr); }
+      });
+      return h / Math.log(values.length) * 100;
+    }
+    function clamp(v){ return Math.max(0, Math.min(100, v)); }
+
+    var equilibrio = people.length < 2 ? null
+      : (people.length === 2
+          ? clamp(100 - Math.abs(people[0].pct - people[1].pct) * 1.25)
+          : entropyScore(people.map(function(p){ return p.count; })));
+
+    var respWeight = 0, fastSum = 0, medianSum = 0;
+    people.forEach(function(p){
+      if (p.fastPct != null && p.responseTimes.length){
+        fastSum += p.fastPct * p.responseTimes.length;
+        medianSum += (p.medianResponse || 0) * p.responseTimes.length;
+        respWeight += p.responseTimes.length;
+      }
+    });
+    var respostas = null;
+    if (respWeight){
+      var fastScore = clamp(fastSum / respWeight * 1.6);
+      var medianSec = Math.max(15, medianSum / respWeight);
+      var medianScore = clamp(100 - 26 * Math.log10(medianSec / 30));
+      respostas = clamp(fastScore * 0.5 + medianScore * 0.5);
+    }
+
+    var constancia = clamp(Math.sqrt(st.activeDays / Math.max(1, st.spanDays)) * 100);
+
+    var affectionHits = st.totalTeAmo + st.affection.amor + st.affection.vida +
+      st.affection.saudade + st.totalLaughs + st.totalEmojis * 0.3;
+    var per100 = st.total ? affectionHits / st.total * 100 : 0;
+    var carinho = clamp(100 * (1 - Math.exp(-per100 / 12)));
+
+    var iniciativa = people.length < 2 ? null
+      : entropyScore(people.map(function(p){ return p.starters; }));
+
+    var defs = [
+      {label:"Equilíbrio", value:equilibrio, weight:0.25},
+      {label:"Respostas rápidas", value:respostas, weight:0.25},
+      {label:"Constância", value:constancia, weight:0.20},
+      {label:"Carinho e humor", value:carinho, weight:0.20},
+      {label:"Iniciativa", value:iniciativa, weight:0.10}
+    ];
+    var wSum = 0, score = 0;
+    defs.forEach(function(d){
+      if (d.value != null){ score += d.value * d.weight; wSum += d.weight; }
+    });
+    score = wSum ? Math.round(score / wSum) : 0;
+
+    var isGroup = people.length > 2;
+    var title, verdict;
+    if (people.length < 2){
+      title = "Ritmo solo";
+      verdict = "Só uma pessoa nessa conversa, então o índice mede constância e carinho nas mensagens.";
+    } else if (score >= 85){
+      title = isGroup ? "Sintonia de outro nível" : "Sintonia de outro nível";
+      verdict = isGroup
+        ? "Grupo equilibrado, rápido pra responder e presente quase todo dia. Difícil largar esse papo."
+        : "Vocês se respondem rápido, dividem bem o papo e aparecem quase todo dia. Conexão forte nos números.";
+    } else if (score >= 70){
+      title = "Parceria forte";
+      verdict = "Boa divisão de mensagens, respostas no ritmo e presença constante. A conversa flui.";
+    } else if (score >= 55){
+      title = "Boa sintonia";
+      verdict = "A conversa funciona bem, com um ou outro ponto mais fraco — geralmente tempo de resposta ou constância.";
+    } else if (score >= 40){
+      title = "Ritmo próprio";
+      verdict = "Vocês conversam no tempo de vocês: silêncios maiores ou um lado falando bem mais que o outro.";
+    } else {
+      title = "Cada um no seu tempo";
+      verdict = "Pelos números, é uma conversa espaçada ou bem desequilibrada. Pode ser só o estilo de vocês — o índice é brincadeira, não diagnóstico.";
+    }
+    return {
+      score:score, title:title, verdict:verdict, isGroup:isGroup,
+      parts:defs.filter(function(d){ return d.value != null; })
+        .map(function(d){ return {label:d.label, value:Math.round(d.value)}; })
     };
   }
   function topEntry(map){
@@ -745,19 +1061,20 @@
 
     $("exampleTag").className = "example-tag" + (isExample ? " show" : "");
     $("reportSub").textContent =
+      (people.length > 2 ? "Grupo com " + people.length + " pessoas · " : "") +
       people.map(function(p){ return p.name; }).slice(0, 4).join(" · ") +
       (people.length > 4 ? " e mais " + (people.length - 4) : "") +
       " — de " + fmtDate(stats.first) + " a " + fmtDate(stats.last);
 
     $("bigStats").innerHTML =
-      '<div class="stat hero-stat"><div class="v">' + fmt(stats.total) + '</div><div class="l">mensagens no total</div></div>' +
-      '<div class="stat"><div class="v">' + fmt(stats.spanDays) + ' dias</div><div class="l">de conversa (' + fmt(stats.activeDays) + ' dias com mensagens)</div></div>' +
-      '<div class="stat"><div class="v">' + fmt(stats.perDay) + '/dia</div><div class="l">média de mensagens por dia</div></div>' +
-      '<div class="stat lime-stat"><div class="v">' + fmt(stats.totalTeAmo) + '×</div><div class="l">“te amo” dito na conversa</div></div>';
+      '<div class="stat hero-stat"><div class="v count-up" data-value="' + stats.total + '" data-suffix="">' + fmt(stats.total) + '</div><div class="l">mensagens no total</div></div>' +
+      '<div class="stat"><div class="v count-up" data-value="' + stats.spanDays + '" data-suffix=" dias">' + fmt(stats.spanDays) + ' dias</div><div class="l">de conversa (' + fmt(stats.activeDays) + ' dias com mensagens)</div></div>' +
+      '<div class="stat"><div class="v count-up" data-value="' + Math.round(stats.perDay) + '" data-suffix="/dia">' + fmt(stats.perDay) + '/dia</div><div class="l">média de mensagens por dia</div></div>' +
+      '<div class="stat lime-stat"><div class="v count-up" data-value="' + stats.totalTeAmo + '" data-suffix="×">' + fmt(stats.totalTeAmo) + '×</div><div class="l">“te amo” dito na conversa</div></div>';
 
     // split
     $("splitBar").innerHTML = people.map(function(p){
-      var label = p.pct >= 9 ? esc(p.name) + " · " + Math.round(p.pct) + "%" : (p.pct >= 4 ? Math.round(p.pct) + "%" : "");
+      var label = p.pct >= 20 ? esc(p.name) + " · " + Math.round(p.pct) + "%" : (p.pct >= 7 ? Math.round(p.pct) + "%" : "");
       return '<div class="split-seg" style="background:' + p.color + ';width:' + p.pct + '%" title="' + esc(p.name) + ': ' + fmt(p.count) + ' mensagens">' + label + '</div>';
     }).join("");
     $("personRows").innerHTML = people.map(function(p){
@@ -767,8 +1084,13 @@
         p.avgWords.toFixed(1).replace(".", ",") + ' palavras por mensagem</span></div>';
     }).join("");
 
+    renderSintonia(stats);
+    renderGroup(stats);
     renderInsights(stats);
     renderComparison(stats);
+    renderHeatmap(stats);
+    renderAffection(stats);
+    renderResponseDist(stats);
 
     // hours
     barChart($("hoursChart"), stats.hours, {
@@ -809,9 +1131,11 @@
     // words
     if (stats.topWords.length){
       var maxW = stats.topWords[0].count;
-      $("wordCloud").innerHTML = stats.topWords.map(function(w){
-        var size = (0.92 + (w.count / maxW) * 0.85).toFixed(2);
-        return '<span class="w" style="font-size:' + size + 'rem">' + esc(w.key) + "<small>" + fmt(w.count) + "×</small></span>";
+      var WORD_COLORS = ["#0e7a43", "#7c5cff", "#e04e2f", "#d6336c", "#0b8a89", "#2563eb"];
+      $("wordCloud").innerHTML = stats.topWords.map(function(w, i){
+        var size = (0.92 + (w.count / maxW) * 0.95).toFixed(2);
+        var color = WORD_COLORS[i % WORD_COLORS.length];
+        return '<span class="w" style="font-size:' + size + 'rem;color:' + color + ';border-color:' + color + '66">' + esc(w.key) + "<small>" + fmt(w.count) + "×</small></span>";
       }).join("");
       var wordNotes = people.slice(0,2).filter(function(p){ return p.topWord; }).map(function(p){
         return "A palavra-assinatura de " + p.name + " é “" + p.topWord.key + "” (" + fmt(p.topWord.count) + "×).";
@@ -845,14 +1169,194 @@
       '<div class="record"><div class="l">Maior silêncio</div><div class="v">' + fmtDuration(sil.seconds) + '</div>' +
         '<div class="d">' + (sil.from ? "de " + fmtDate(sil.from) + " a " + fmtDate(sil.to) : "") + '</div></div>' +
       '<div class="record"><div class="l">Sequência sem falhar</div><div class="v">' + fmt(stats.bestStreak) + ' dias seguidos</div>' +
-        '<div class="d">conversando todos os dias, sem pular nenhum</div></div>' +
-      '<div class="record"><div class="l">Mídia trocada</div><div class="v">' + fmt(stats.totalMedia) + ' arquivos</div>' +
-        '<div class="d">fotos, vídeos, áudios e figurinhas (contados mesmo no modo “sem mídia”)</div></div>';
+        '<div class="d">conversando todos os dias' + (stats.currentStreak > 1 ? ' · sequência atual: ' + fmt(stats.currentStreak) + ' dias' : '') + '</div></div>' +
+      '<div class="record"><div class="l">Mensagem mais longa</div><div class="v">' + (stats.longestMsg ? fmt(stats.longestMsg.words) + ' palavras' : '—') + '</div>' +
+        '<div class="d">' + (stats.longestMsg ? 'de ' + esc(stats.longestMsg.name) + ', em ' + fmtDate(stats.longestMsg.date) : '') + '</div></div>' +
+      '<div class="record"><div class="l">Maior sequência seguida</div><div class="v">' + fmt(stats.maxBurst.count) + ' mensagens</div>' +
+        '<div class="d">' + esc(stats.maxBurst.name) + ' mandando uma atrás da outra, sem ninguém responder no meio</div></div>' +
+      '<div class="record"><div class="l">Primeira mensagem</div><div class="v">' + fmtDate(stats.first) + '</div>' +
+        '<div class="d">quem começou foi ' + esc(stats.firstSender) + ' · a última palavra (por enquanto) é de ' + esc(stats.lastSender) + '</div></div>';
 
     renderWrapped(stats);
     $("copied").className = "copied";
+    $("shareNote").textContent = "";
     $("report").className = "show";
+    animateCounts();
     $("report").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  function animateCounts(){
+    var els = document.querySelectorAll(".count-up");
+    var reduced = typeof window !== "undefined" && window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    els.forEach(function(el){
+      var target = parseFloat(el.getAttribute("data-value")) || 0;
+      var suffix = el.getAttribute("data-suffix") || "";
+      if (reduced || typeof requestAnimationFrame === "undefined" || target <= 0){
+        el.textContent = fmt(target) + suffix;
+        return;
+      }
+      var start = null, dur = 750;
+      function step(ts){
+        if (!start) start = ts;
+        var t = Math.min(1, (ts - start) / dur);
+        var eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = fmt(target * eased) + suffix;
+        if (t < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  function renderSintonia(stats){
+    var sin = stats.sintonia;
+    var C = 339.292; // 2 * PI * 54
+    var offset = C * (1 - sin.score / 100);
+    var barColors = ["#1fbf63", "#7c5cff", "#f5a623", "#ec4899", "#0ea5a4"];
+    $("sintoniaBox").innerHTML =
+      '<div class="ring-wrap" role="img" aria-label="Índice de sintonia: ' + sin.score + ' de 100">' +
+        '<svg width="170" height="170" viewBox="0 0 140 140" aria-hidden="true">' +
+          '<defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0%" stop-color="#1fbf63"/><stop offset="100%" stop-color="#a3d635"/>' +
+          '</linearGradient></defs>' +
+          '<circle class="ring-bg" cx="70" cy="70" r="54"/>' +
+          '<circle class="ring-fg" id="ringFg" cx="70" cy="70" r="54" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '"/>' +
+        '</svg>' +
+        '<div class="ring-center"><div class="score">' + sin.score + '</div><div class="of">de 100</div></div>' +
+      '</div>' +
+      '<div>' +
+        '<h3>' + (sin.isGroup ? "Sintonia do grupo" : "Índice de sintonia") + ' — ' + esc(sin.title) + '</h3>' +
+        '<p class="verdict">' + esc(sin.verdict) + '</p>' +
+        '<div class="breakdown">' +
+          sin.parts.map(function(part, i){
+            return '<div class="bd-row"><span class="bd-name">' + esc(part.label) + '</span>' +
+              '<div class="track"><div class="fill" style="width:' + part.value + '%;background:' + barColors[i % barColors.length] + '"></div></div>' +
+              '<span class="val">' + part.value + '</span></div>';
+          }).join("") +
+        '</div>' +
+      '</div>' +
+      '<p class="fine-print">Índice divertido, calculado só dos números da conversa: equilíbrio de mensagens, velocidade de resposta, constância, carinho/humor e quem puxa assunto. Não é ciência — é brincadeira com estatística.</p>';
+    var ring = $("ringFg");
+    if (ring){
+      if (typeof requestAnimationFrame !== "undefined"){
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){ ring.style.strokeDashoffset = offset; }); });
+      } else {
+        ring.style.strokeDashoffset = offset;
+      }
+    }
+  }
+
+  function renderGroup(stats){
+    var people = stats.people;
+    var section = $("groupSection");
+    if (people.length <= 2){ section.style.display = "none"; return; }
+    section.style.display = "";
+    $("groupDesc").textContent = people.length + " pessoas no grupo. Quem mais fala, quem só observa e quem puxa assunto:";
+    var heights = [118, 86, 64];
+    var podiumOrder = [1, 0, 2].filter(function(i){ return people[i]; });
+    $("podium").innerHTML = podiumOrder.map(function(i){
+      var p = people[i];
+      return '<div class="pod"><div class="pod-name" title="' + esc(p.name) + '">' + esc(p.name) + '</div>' +
+        '<div class="pod-count">' + fmt(p.count) + ' msgs · ' + Math.round(p.pct) + '%</div>' +
+        '<div class="pod-block" style="height:' + heights[i] + 'px;background:' + p.color + '">' + (i + 1) + 'º</div></div>';
+    }).join("");
+    $("rankRows").innerHTML = people.map(function(p, i){
+      var meta = fmt(p.count) + ' mensagens (' + p.pct.toFixed(1).replace(".", ",") + '%)' +
+        ' · ' + fmt(p.media) + ' mídia · ' + fmt(p.emojis) + ' emojis' +
+        ' · puxou assunto ' + fmt(p.starters) + '×' +
+        (p.medianResponse != null ? ' · responde em ' + fmtDuration(p.medianResponse) : '') +
+        ' · ' + p.avgWords.toFixed(1).replace(".", ",") + ' palavras/msg';
+      return '<div class="rank-row"><span class="pos">' + (i + 1) + 'º</span>' +
+        '<span class="dot" style="background:' + p.color + '"></span>' +
+        '<span class="name">' + esc(p.name) + '</span>' +
+        '<span class="meta">' + esc(meta) + '</span></div>';
+    }).join("");
+  }
+
+  function renderHeatmap(stats){
+    var orderWd = [1,2,3,4,5,6,0];
+    var max = 0, peak = {wd:0, h:0, v:0};
+    stats.heatmap.forEach(function(row, wd){
+      row.forEach(function(v, h){
+        if (v > max) max = v;
+        if (v > peak.v) peak = {wd:wd, h:h, v:v};
+      });
+    });
+    $("heatmap").innerHTML = orderWd.map(function(wd){
+      var cells = stats.heatmap[wd].map(function(v, h){
+        var style = v > 0 && max > 0
+          ? ' style="background:rgba(31,191,99,' + (0.14 + 0.86 * v / max).toFixed(2) + ');border-color:transparent"'
+          : "";
+        return '<div class="hm-cell"' + style + ' title="' + WEEKDAYS[wd] + ' ' + h + 'h: ' + fmt(v) + ' mensagens"></div>';
+      }).join("");
+      return '<div class="hm-row"><span class="hm-day">' + WEEKDAYS_SHORT[wd] + '</span>' + cells + '</div>';
+    }).join("");
+    var axis = "<span></span>";
+    for (var h = 0; h < 24; h++) axis += "<span>" + (h % 6 === 0 ? h + "h" : "") + "</span>";
+    $("heatmapAxis").innerHTML = axis;
+    $("heatmapDesc").textContent = peak.v > 0
+      ? "Cada quadradinho é uma hora da semana. O horário mais quente: " + WEEKDAYS[peak.wd] + " às " + peak.h + "h, com " + fmt(peak.v) + " mensagens."
+      : "Cada quadradinho é uma hora da semana.";
+  }
+
+  function renderAffection(stats){
+    var people = stats.people;
+    function leader(get){
+      var best = null;
+      people.forEach(function(p){
+        var v = get(p);
+        if (v > 0 && (!best || v > best.v)) best = {name:p.name, v:v};
+      });
+      return best;
+    }
+    var items = [{label:"te amo", total:stats.totalTeAmo, lead:leader(function(p){ return p.teAmo; })}];
+    AFFECTION_DEFS.forEach(function(def){
+      items.push({label:def.label, total:stats.affection[def.key],
+        lead:leader(function(p){ return p.affection[def.key]; })});
+    });
+    $("affectionGrid").innerHTML = items.map(function(it){
+      return '<div class="aff-cell"><div class="v">' + fmt(it.total) + '×</div>' +
+        '<div class="l">“' + esc(it.label) + '”</div>' +
+        '<div class="who">' + (it.lead ? "quem mais diz: " + esc(it.lead.name) : "ninguém disse ainda") + '</div></div>';
+    }).join("");
+  }
+
+  function renderResponseDist(stats){
+    var all = stats.responseAll;
+    var buckets = [
+      {label:"até 1 min", test:function(t){ return t <= 60; }},
+      {label:"1–5 min", test:function(t){ return t > 60 && t <= 300; }},
+      {label:"5–30 min", test:function(t){ return t > 300 && t <= 1800; }},
+      {label:"30 min–1 h", test:function(t){ return t > 1800 && t <= 3600; }},
+      {label:"mais de 1 h", test:function(t){ return t > 3600; }}
+    ];
+    if (!all.length){
+      $("distDesc").textContent = "Não deu pra medir respostas nessa conversa.";
+      $("responseDist").innerHTML = "";
+    } else {
+      var med = median(all);
+      $("distDesc").textContent = fmt(all.length) + " respostas medidas (quando a outra pessoa responde em até 6h). Tempo típico: " + fmtDuration(med) + ".";
+      $("responseDist").innerHTML = buckets.map(function(bk, i){
+        var n = all.filter(bk.test).length;
+        var pct = Math.round(n / all.length * 100);
+        var colors = ["#1fbf63", "#7c5cff", "#f5a623", "#ff6b4a", "#ec4899"];
+        return '<div class="dist-row"><span class="d-name">' + bk.label + '</span>' +
+          '<div class="track"><div class="fill" style="width:' + Math.max(1.5, pct) + '%;background:' + colors[i] + '"></div></div>' +
+          '<span class="val">' + pct + '%</span></div>';
+      }).join("");
+    }
+    var types = Object.keys(stats.mediaTypes).map(function(k){
+      return {key:k, count:stats.mediaTypes[k]};
+    }).sort(function(x,y){ return y.count - x.count; });
+    if (!types.length){
+      $("mediaTypesNote").textContent = "Nenhuma mídia registrada nessa conversa.";
+    } else if (types.length === 1 && types[0].key.indexOf("não informado") !== -1){
+      $("mediaTypesNote").textContent = "Mídia trocada: " + fmt(types[0].count) + " arquivos. No modo “sem mídia” o WhatsApp não diz se é foto, vídeo ou áudio, então fica tudo junto aqui.";
+    } else {
+      $("mediaTypesNote").textContent = "Mídia por tipo: " + types.map(function(t){
+        return t.key + " " + fmt(t.count);
+      }).join(" · ") + ".";
+    }
   }
 
   function renderInsights(stats){
@@ -922,6 +1426,13 @@
       {label:"Mensagens apagadas", va:a.deleted, vb:b.deleted, format:fmt},
       {label:"Madrugada (0h–5h)", va:a.night, vb:b.night, format:fmt}
     ];
+    metrics.push({label:"Palavras por mensagem (média)", va:a.avgWords, vb:b.avgWords,
+      format:function(v){ return v.toFixed(1).replace(".", ","); }});
+    metrics.push({label:"Mensagens seguidas (média por vez)", va:a.avgRun, vb:b.avgRun,
+      format:function(v){ return v.toFixed(1).replace(".", ","); }});
+    if (stats.totalLinks > 0){
+      metrics.push({label:"Links compartilhados", va:a.links, vb:b.links, format:fmt});
+    }
     var html = metrics.map(function(mt){
       var max = Math.max(mt.va, mt.vb, 1);
       var winner = mt.va === mt.vb ? "empate" : (mt.va > mt.vb ? a.name : b.name) + " na frente";
@@ -980,6 +1491,9 @@
         '<div><span>Quem puxa assunto</span><strong>' + esc(starter.name) + '</strong></div>' +
         '<div><span>Dia mais intenso</span><strong>' + fmt(stats.bestDay.count) + ' msgs</strong></div>' +
         '<div><span>Emoji favorito</span><strong>' + (stats.topEmojis[0] ? esc(stats.topEmojis[0].key) + " " + fmt(stats.topEmojis[0].count) + "×" : "—") + '</strong></div>' +
+        '<div class="wc-extra"><span>' + (stats.sintonia.isGroup ? "Sintonia do grupo" : "Índice de sintonia") + '</span><strong>' + stats.sintonia.score + '/100</strong></div>' +
+        '<div class="wc-extra"><span>Dias conversando</span><strong>' + fmt(stats.activeDays) + ' dias</strong></div>' +
+        '<div class="wc-extra"><span>Sequência recorde</span><strong>' + fmt(stats.bestStreak) + ' dias seguidos</strong></div>' +
       '</div>' +
       '<div class="wc-foot">Analisado no aparelho, sem enviar a conversa pra ninguém.</div>';
   }
@@ -990,6 +1504,8 @@
     lines.push("Nossa conversa em números" + (b ? " — " + a.name + " & " + b.name : " — " + a.name));
     lines.push(fmt(stats.total) + " mensagens de " + fmtDate(stats.first) + " a " + fmtDate(stats.last) +
       " (" + fmt(stats.perDay) + " por dia).");
+    lines.push((stats.sintonia.isGroup ? "Sintonia do grupo: " : "Índice de sintonia: ") +
+      stats.sintonia.score + "/100 (" + stats.sintonia.title + ").");
     if (b){
       lines.push(a.name + ": " + fmt(a.count) + " (" + Math.round(a.pct) + "%) · " +
                  b.name + ": " + fmt(b.count) + " (" + Math.round(b.pct) + "%).");
@@ -1010,10 +1526,10 @@
     while (t.length > 1 && ctx.measureText(t + "…").width > maxWidth) t = t.slice(0, -1);
     return t + "…";
   }
-  function downloadCard(){
-    if (!current) return;
+  function makeCardCanvas(format){
     var stats = current, a = stats.people[0], b = stats.people[1];
-    var W = 1080, H = 1350;
+    var stories = format === "stories";
+    var W = 1080, H = stories ? 1920 : 1350;
     var canvas = document.createElement("canvas");
     canvas.width = W; canvas.height = H;
     var ctx = canvas.getContext("2d");
@@ -1029,37 +1545,62 @@
     ctx.fillStyle = glow2; ctx.fillRect(0, 0, W, H);
 
     var pad = 84, maxW = W - pad * 2;
+    var L = stories
+      ? {labelY:250, namesY:348, namesSize:84, periodY:412, totalY:790, totalSize:196, totalLabY:862, splitY:962, rowStep:102, footY:H - 176}
+      : {labelY:130, namesY:228, namesSize:76, periodY:288, totalY:540, totalSize:168, totalLabY:602, splitY:690, rowStep:86, footY:H - 70};
     ctx.fillStyle = "#ffffff";
     ctx.textBaseline = "alphabetic";
+    ctx.textAlign = "left";
 
     ctx.font = "800 34px Archivo, sans-serif";
     ctx.globalAlpha = 0.92;
-    ctx.fillText("NOSSA CONVERSA EM NÚMEROS", pad, 130);
+    ctx.fillText("NOSSA CONVERSA EM NÚMEROS", pad, L.labelY);
     ctx.globalAlpha = 1;
 
     var names = b ? a.name + " & " + b.name : a.name;
-    ctx.font = "800 76px 'Bricolage Grotesque', Archivo, sans-serif";
-    ctx.fillText(truncate(ctx, names, maxW), pad, 228);
+    if (stats.people.length > 2) names = stats.people.slice(0, 3).map(function(p){ return p.name; }).join(", ") + "…";
+    ctx.font = "800 " + L.namesSize + "px 'Bricolage Grotesque', Archivo, sans-serif";
+    ctx.fillText(truncate(ctx, names, maxW), pad, L.namesY);
 
     ctx.font = "600 38px Archivo, sans-serif";
     ctx.globalAlpha = 0.9;
-    ctx.fillText(fmtDate(stats.first) + " — " + fmtDate(stats.last), pad, 288);
+    ctx.fillText(fmtDate(stats.first) + " — " + fmtDate(stats.last), pad, L.periodY);
     ctx.globalAlpha = 1;
 
-    ctx.font = "800 168px 'Bricolage Grotesque', Archivo, sans-serif";
-    ctx.fillText(fmt(stats.total), pad, 540);
+    ctx.font = "800 " + L.totalSize + "px 'Bricolage Grotesque', Archivo, sans-serif";
+    ctx.fillText(fmt(stats.total), pad, L.totalY);
     ctx.font = "700 42px Archivo, sans-serif";
     ctx.globalAlpha = 0.92;
-    ctx.fillText("mensagens trocadas", pad, 602);
+    ctx.fillText("mensagens trocadas", pad, L.totalLabY);
     ctx.globalAlpha = 1;
 
-    var y = 690;
+    if (stories){
+      // sintonia badge
+      var cx = W - pad - 104, cy = 660, r = 104;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255,255,255,.28)"; ctx.lineWidth = 16; ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * stats.sintonia.score / 100);
+      ctx.strokeStyle = "#c8f169"; ctx.lineCap = "round"; ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.font = "800 84px 'Bricolage Grotesque', Archivo, sans-serif";
+      ctx.fillText(String(stats.sintonia.score), cx, cy + 16);
+      ctx.font = "700 30px Archivo, sans-serif";
+      ctx.globalAlpha = 0.92;
+      ctx.fillText("sintonia", cx, cy + 58);
+      ctx.globalAlpha = 1;
+      ctx.textAlign = "left";
+    }
+
+    var y = L.splitY;
     if (b){
-      var barH = 44, r = barH / 2;
+      var barH = 44, r2 = barH / 2;
       ctx.fillStyle = "rgba(255,255,255,.22)";
-      roundRect(ctx, pad, y, maxW, barH, r); ctx.fill();
+      roundRect(ctx, pad, y, maxW, barH, r2); ctx.fill();
       ctx.save();
-      roundRect(ctx, pad, y, maxW, barH, r); ctx.clip();
+      roundRect(ctx, pad, y, maxW, barH, r2); ctx.clip();
       ctx.fillStyle = "#c8f169";
       ctx.fillRect(pad, y, maxW * a.pct / 100, barH);
       ctx.fillStyle = "#b79cff";
@@ -1073,7 +1614,9 @@
       ctx.textAlign = "left"; ctx.fillText(leftLab, pad, y);
       ctx.textAlign = "right"; ctx.fillText(rightLab, W - pad, y);
       ctx.textAlign = "left";
-      y += 66;
+      y += stories ? 84 : 66;
+    } else {
+      y += 40;
     }
 
     var starter = b ? (a.starters >= b.starters ? a : b) : a;
@@ -1083,38 +1626,69 @@
       ["Dia mais intenso", fmt(stats.bestDay.count) + " msgs"],
       ["Emoji favorito", stats.topEmojis[0] ? stats.topEmojis[0].key + " " + fmt(stats.topEmojis[0].count) + "×" : "—"]
     ];
-    ctx.font = "600 42px Archivo, sans-serif";
+    if (stories){
+      rows.push([stats.sintonia.isGroup ? "Sintonia do grupo" : "Índice de sintonia", stats.sintonia.score + "/100"]);
+      rows.push(["Dias conversando", fmt(stats.activeDays) + " dias"]);
+      rows.push(["Sequência recorde", fmt(stats.bestStreak) + " dias seguidos"]);
+    }
     rows.forEach(function(row){
       ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(pad, y - 44); ctx.lineTo(W - pad, y - 44); ctx.stroke();
       ctx.fillStyle = "#ffffff"; ctx.globalAlpha = 0.92;
+      ctx.font = "600 42px Archivo, sans-serif";
       ctx.textAlign = "left";
       ctx.fillText(row[0], pad, y);
       ctx.globalAlpha = 1;
       ctx.font = "800 42px Archivo, sans-serif";
       ctx.textAlign = "right";
       ctx.fillText(truncate(ctx, row[1], maxW * 0.5), W - pad, y);
-      ctx.font = "600 42px Archivo, sans-serif";
       ctx.textAlign = "left";
-      y += 86;
+      y += L.rowStep;
     });
 
     ctx.font = "600 30px Archivo, sans-serif";
     ctx.globalAlpha = 0.85;
-    ctx.fillText("Analisado no aparelho, sem enviar a conversa pra ninguém.", pad, H - 70);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText("Analisado no aparelho, sem enviar a conversa pra ninguém.", pad, L.footY);
     ctx.globalAlpha = 1;
+    return canvas;
+  }
 
-    canvas.toBlob(function(blob){
-      if (!blob) return;
-      var url = URL.createObjectURL(blob);
-      var link = document.createElement("a");
-      link.href = url;
-      link.download = "conversa-em-numeros.png";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
-    }, "image/png");
+  function canvasBlob(canvas){
+    return new Promise(function(resolve){ canvas.toBlob(resolve, "image/png"); });
+  }
+  async function downloadCard(){
+    if (!current) return;
+    var blob = await canvasBlob(makeCardCanvas(cardFormat));
+    if (!blob) return;
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = cardFormat === "stories" ? "conversa-em-numeros-stories.png" : "conversa-em-numeros.png";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }
+  async function shareCard(){
+    if (!current) return;
+    var note = $("shareNote");
+    try {
+      var blob = await canvasBlob(makeCardCanvas(cardFormat));
+      var file = blob ? new File([blob],
+        cardFormat === "stories" ? "conversa-em-numeros-stories.png" : "conversa-em-numeros.png",
+        {type:"image/png"}) : null;
+      if (file && navigator.canShare && navigator.canShare({files:[file]})){
+        await navigator.share({files:[file], title:"Nossa conversa em números", text:summaryText(current)});
+      } else if (navigator.share){
+        await navigator.share({title:"Nossa conversa em números", text:summaryText(current)});
+      } else {
+        note.textContent = "Compartilhar direto não é suportado neste navegador — baixe o PNG e mande por onde quiser.";
+      }
+    } catch (err){
+      if (err && err.name === "AbortError") return; // user cancelled
+      note.textContent = "Não consegui abrir o compartilhamento aqui. Baixe o PNG e mande por onde quiser.";
+    }
   }
   function roundRect(ctx, x, y, w, h, r){
     ctx.beginPath();
@@ -1124,6 +1698,184 @@
     ctx.arcTo(x, y + h, x, y, r);
     ctx.arcTo(x, y, x + w, y, r);
     ctx.closePath();
+  }
+
+  /* ================= PDF report (generated on device) ================= */
+  function pdfSanitize(str){
+    return String(str == null ? "" : str)
+      .replace(/[“”]/g, '"').replace(/[‘’]/g, "'")
+      .replace(/—|–/g, "-").replace(/·/g, "-").replace(/×/g, "x")
+      .replace(/≤/g, "<=").replace(/…/g, "...").replace(/\u00a0/g, " ")
+      .split("").filter(function(ch){ return ch.charCodeAt(0) <= 255; }).join("");
+  }
+  function buildPdf(stats){
+    var a = stats.people[0], b = stats.people[1];
+    var INK = [0.04, 0.18, 0.15], MUTED = [0.30, 0.40, 0.36], GREEN = [0.05, 0.48, 0.26], WHITE = [1, 1, 1];
+    var items = [];
+    function h(t){ items.push({t:t, size:14, bold:true, color:GREEN, gapBefore:16, gapAfter:5}); }
+    function p(t){ items.push({t:t, size:11, bold:false, color:INK, gapBefore:0, gapAfter:3}); }
+    function small(t){ items.push({t:t, size:9.5, bold:false, color:MUTED, gapBefore:0, gapAfter:3}); }
+
+    h("Resumo");
+    p(fmt(stats.total) + " mensagens de " + fmtDate(stats.first) + " a " + fmtDate(stats.last) +
+      " (" + fmt(stats.spanDays) + " dias, " + fmt(stats.activeDays) + " com mensagens, média de " +
+      fmt(stats.perDay) + " por dia).");
+    p(fmt(stats.totalWords) + " palavras trocadas - " + fmt(stats.totalMedia) + " mídias - " +
+      fmt(stats.totalEmojis) + " emojis - " + fmt(stats.totalTeAmo) + "x \"te amo\" - " +
+      fmt(stats.totalDeleted) + " mensagens apagadas" +
+      (stats.totalLinks ? " - " + fmt(stats.totalLinks) + " links" : "") + ".");
+
+    h((stats.sintonia.isGroup ? "Sintonia do grupo: " : "Índice de sintonia: ") +
+      stats.sintonia.score + "/100 - " + stats.sintonia.title);
+    p(stats.sintonia.verdict);
+    stats.sintonia.parts.forEach(function(part){ p("- " + part.label + ": " + part.value + "/100"); });
+    small("Índice divertido calculado dos números da conversa, não é ciência.");
+
+    h("Quem fala mais");
+    stats.people.forEach(function(person){
+      p(person.name + ": " + fmt(person.count) + " mensagens (" + person.pct.toFixed(1).replace(".", ",") +
+        "%) - " + person.avgWords.toFixed(1).replace(".", ",") + " palavras/msg - " + fmt(person.media) +
+        " mídias - " + fmt(person.emojis) + " emojis - puxou assunto " + fmt(person.starters) + "x" +
+        (person.medianResponse != null ? " - responde em " + fmtDuration(person.medianResponse) : "") + ".");
+    });
+
+    if (b){
+      h("Cara a cara: " + a.name + " x " + b.name);
+      [["Mensagens", a.count, b.count], ["Puxou assunto", a.starters, b.starters],
+       ["\"Te amo\"", a.teAmo, b.teAmo], ["Mídia enviada", a.media, b.media],
+       ["Emojis", a.emojis, b.emojis], ["Perguntas", a.questions, b.questions],
+       ["Risadas", a.laughs, b.laughs], ["Apagadas", a.deleted, b.deleted],
+       ["Madrugada (0h-5h)", a.night, b.night]].forEach(function(row){
+        p(row[0] + ": " + a.name + " " + fmt(row[1]) + " x " + fmt(row[2]) + " " + b.name);
+      });
+    }
+
+    h("Ritmo da conversa");
+    p("Pico de mensagens às " + stats.peakHour + "h, principalmente de " + WEEKDAYS[stats.peakWeekday] + ".");
+    if (stats.bestMonth) p("Mês recorde: " + stats.bestMonth.label + ", com " + fmt(stats.bestMonth.count) + " mensagens.");
+    if (stats.responseAll.length){
+      var fast = stats.responseAll.filter(function(t){ return t <= 60; }).length;
+      p("Respostas em ate 1 minuto: " + Math.round(fast / stats.responseAll.length * 100) +
+        "% de " + fmt(stats.responseAll.length) + " respostas medidas.");
+    }
+
+    h("Carinho em palavras");
+    p("\"te amo\" " + fmt(stats.totalTeAmo) + "x - \"amor\" " + fmt(stats.affection.amor) +
+      "x - \"vida\" " + fmt(stats.affection.vida) + "x - \"saudade\" " + fmt(stats.affection.saudade) +
+      "x - \"bom dia\" " + fmt(stats.affection.bomDia) + "x - \"boa noite\" " + fmt(stats.affection.boaNoite) + "x.");
+
+    if (stats.topWords.length){
+      h("Palavras mais usadas");
+      p(stats.topWords.slice(0, 15).map(function(w){ return w.key + " (" + fmt(w.count) + "x)"; }).join(", ") + ".");
+    }
+
+    h("Recordes");
+    p("Dia mais intenso: " + fmtDate(stats.bestDay.date) + " (" + fmt(stats.bestDay.count) + " mensagens).");
+    p("Maior silêncio: " + fmtDuration(stats.longestSilence.seconds) +
+      (stats.longestSilence.from ? " (de " + fmtDate(stats.longestSilence.from) + " a " + fmtDate(stats.longestSilence.to) + ")" : "") + ".");
+    p("Sequência recorde: " + fmt(stats.bestStreak) + " dias seguidos conversando" +
+      (stats.currentStreak > 1 ? " (sequência atual: " + fmt(stats.currentStreak) + " dias)" : "") + ".");
+    if (stats.longestMsg) p("Mensagem mais longa: " + fmt(stats.longestMsg.words) + " palavras, de " +
+      stats.longestMsg.name + " em " + fmtDate(stats.longestMsg.date) + ".");
+    p("Maior sequência seguida: " + fmt(stats.maxBurst.count) + " mensagens de " + stats.maxBurst.name + ".");
+    p("Primeira mensagem: " + fmtDate(stats.first) + ", de " + stats.firstSender +
+      ". Última: " + fmtDate(stats.last) + ", de " + stats.lastSender + ".");
+
+    small("Relatório gerado no aparelho de quem analisou, sem enviar a conversa para nenhum servidor.");
+
+    // ---- layout into pages (A4: 595 x 842) ----
+    var MARGIN = 56, WIDTH = 595 - MARGIN * 2;
+    function wrap(text, size, bold){
+      var maxChars = Math.max(10, Math.floor(WIDTH / (size * (bold ? 0.53 : 0.50))));
+      var words = pdfSanitize(text).split(/\s+/), lines = [], line = "";
+      words.forEach(function(w){
+        if ((line + " " + w).trim().length > maxChars && line){ lines.push(line); line = w; }
+        else line = (line + " " + w).trim();
+      });
+      if (line) lines.push(line);
+      return lines.length ? lines : [""];
+    }
+    var pages = [[]];
+    var y = 706;
+    items.forEach(function(it){
+      var lines = wrap(it.t, it.size, it.bold);
+      var lineH = it.size * 1.35;
+      y -= (it.gapBefore || 0);
+      lines.forEach(function(line){
+        if (y < 64){ pages.push([]); y = 776; }
+        pages[pages.length - 1].push({t:line, size:it.size, bold:it.bold, color:it.color, x:MARGIN, y:y});
+        y -= lineH;
+      });
+      y -= (it.gapAfter || 0);
+    });
+
+    function escPdf(t){ return t.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)"); }
+    function textOp(t, size, bold, color, x, yy){
+      return "BT /" + (bold ? "F2" : "F1") + " " + size + " Tf " +
+        color[0] + " " + color[1] + " " + color[2] + " rg " +
+        x + " " + Math.round(yy) + " Td (" + escPdf(pdfSanitize(t)) + ") Tj ET";
+    }
+    var names = stats.people.length > 2
+      ? "Grupo com " + stats.people.length + " pessoas"
+      : stats.people.map(function(person){ return person.name; }).join(" & ");
+    var streams = pages.map(function(pageItems, idx){
+      var ops = [];
+      if (idx === 0){
+        ops.push(GREEN[0] + " " + GREEN[1] + " " + GREEN[2] + " rg 0 736 595 106 re f");
+        ops.push(textOp("Sua conversa em números", 23, true, WHITE, MARGIN, 786));
+        ops.push(textOp(names + " - " + fmtDate(stats.first) + " a " + fmtDate(stats.last), 11.5, false, WHITE, MARGIN, 758));
+      } else {
+        ops.push(textOp("Sua conversa em números - " + names, 10, true, GREEN, MARGIN, 806));
+      }
+      pageItems.forEach(function(it){ ops.push(textOp(it.t, it.size, it.bold, it.color, it.x, it.y)); });
+      ops.push(textOp("Pagina " + (idx + 1) + " de " + pages.length, 8.5, false, MUTED, MARGIN, 36));
+      return ops.join("\n");
+    });
+
+    // ---- assemble objects ----
+    var objs = [];
+    objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+    objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+    objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+    var pageIds = [];
+    streams.forEach(function(stream, idx){
+      var pageId = 5 + idx * 2, contentId = pageId + 1;
+      pageIds.push(pageId);
+      objs[pageId] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] " +
+        "/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " + contentId + " 0 R >>";
+      objs[contentId] = "<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream";
+    });
+    objs[2] = "<< /Type /Pages /Kids [" + pageIds.map(function(id){ return id + " 0 R"; }).join(" ") +
+      "] /Count " + pageIds.length + " >>";
+
+    var out = "%PDF-1.4\n";
+    var offsets = [];
+    var maxId = objs.length - 1;
+    for (var id = 1; id <= maxId; id++){
+      offsets[id] = out.length;
+      out += id + " 0 obj\n" + objs[id] + "\nendobj\n";
+    }
+    var xrefPos = out.length;
+    out += "xref\n0 " + (maxId + 1) + "\n0000000000 65535 f \n";
+    for (var i = 1; i <= maxId; i++){
+      out += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+    }
+    out += "trailer\n<< /Size " + (maxId + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF";
+    var bytes = new Uint8Array(out.length);
+    for (var j = 0; j < out.length; j++) bytes[j] = out.charCodeAt(j) & 0xff;
+    return bytes;
+  }
+  function downloadPdf(){
+    if (!current) return;
+    var blob = new Blob([buildPdf(current)], {type:"application/pdf"});
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = "relatorio-conversa.pdf";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
   }
 
   /* ================= Fictional example ================= */
@@ -1191,7 +1943,67 @@
             t = new Date(t.getTime() + (rnd() < 0.7 ? 0 : 60000) + Math.floor(rnd() * 40000));
           }
           turnLuna = !turnLuna;
-          t = new Date(t.getTime() + (1 + Math.floor(rnd() * 6)) * 60000);
+          t = new Date(t.getTime() + (rnd() < 0.55 ? 0 : 1 + Math.floor(rnd() * 5)) * 60000);
+        }
+      }
+    }
+    return lines.join("\n");
+  }
+
+  function exampleGroupText(){
+    var rnd = mulberry32(20261229);
+    function pick(arr){ return arr[Math.floor(rnd() * arr.length)]; }
+    var members = [
+      {name:"Bia", weight:0.34}, {name:"Caio", weight:0.24}, {name:"Duda", weight:0.18},
+      {name:"Rafa", weight:0.14}, {name:"Luna", weight:0.10}
+    ];
+    var phrases = [
+      "bom dia gente", "alguém viu isso?", "kkkkkk não acredito", "manda a foto aí",
+      "quem vai no sábado?", "eu vou", "eu também", "saudade de vocês", "te amo família",
+      "olha esse vídeo 😁", "rsrsrs muito bom", "boa noite pessoal", "amanhã eu confirmo",
+      "calma gente, vai dar certo", "quem pegou meu carregador?", "foi eu, desculpa 😅",
+      "domingo tem almoço aqui em casa", "levo a sobremesa", "cheguei agora", "tô a caminho",
+      "vocês são demais ❤️", "alguém tem o contato dele?", "já mandei no grupo", "boa ideia",
+      "kkkk para com isso", "feliz aniversário!! 🎉", "obrigada gente 🥰", "vida boa essa",
+      "quem topa um churrasco?", "eu topo demais", "manda localização", "já tô saindo"
+    ];
+    function pickMember(){
+      var r = rnd(), acc = 0;
+      for (var i = 0; i < members.length; i++){
+        acc += members[i].weight;
+        if (r <= acc) return members[i].name;
+      }
+      return members[members.length - 1].name;
+    }
+    var lines = [];
+    var day = new Date(2026, 6, 1); // 01/07/2026 (fictício)
+    function stamp(d){
+      function p2(n){ return String(n).padStart(2, "0"); }
+      return p2(d.getDate()) + "/" + p2(d.getMonth() + 1) + "/" + d.getFullYear() + " " +
+             p2(d.getHours()) + ":" + p2(d.getMinutes());
+    }
+    for (var di = 0; di < 170; di++){
+      var cur = new Date(day.getFullYear(), day.getMonth(), day.getDate() + di);
+      if (rnd() < 0.18) continue;
+      var sessions = 1 + Math.floor(rnd() * 3);
+      var hourBase = [8, 12, 13, 18, 19, 20, 21];
+      var usedHours = {};
+      for (var s = 0; s < sessions; s++){
+        var h = pick(hourBase);
+        if (usedHours[h]) continue;
+        usedHours[h] = true;
+        var t = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate(), h, Math.floor(rnd() * 50));
+        var exchanges = 4 + Math.floor(rnd() * 12);
+        for (var e = 0; e < exchanges; e++){
+          var name = pickMember();
+          var burst = 1 + Math.floor(rnd() * 3);
+          for (var bb = 0; bb < burst; bb++){
+            var roll = rnd();
+            var body = roll < 0.06 ? "<Mídia oculta>" : (roll < 0.075 ? "Mensagem apagada" : pick(phrases));
+            lines.push(stamp(t) + " - " + name + ": " + body);
+            t = new Date(t.getTime() + Math.floor(rnd() * 90000));
+          }
+          t = new Date(t.getTime() + (rnd() < 0.5 ? 0 : 1 + Math.floor(rnd() * 7)) * 60000);
         }
       }
     }
@@ -1273,14 +2085,16 @@
   document.addEventListener("dragover", function(e){ e.preventDefault(); });
   document.addEventListener("drop", function(e){ e.preventDefault(); });
 
-  $("exampleBtn").addEventListener("click", function(){
+  function runExample(generator){
     clearError();
     setLoading(true);
     setTimeout(function(){
-      try { analyzeText(exampleChatText(), true); }
+      try { analyzeText(generator(), true); }
       finally { setLoading(false); }
     }, 30);
-  });
+  }
+  $("exampleBtn").addEventListener("click", function(){ runExample(exampleChatText); });
+  $("exampleGroupBtn").addEventListener("click", function(){ runExample(exampleGroupText); });
 
   $("againBtn").addEventListener("click", function(){
     window.scrollTo({top:0, behavior:"smooth"});
@@ -1288,6 +2102,21 @@
   });
 
   $("downloadBtn").addEventListener("click", downloadCard);
+  $("shareBtn").addEventListener("click", shareCard);
+  $("pdfBtn").addEventListener("click", downloadPdf);
+  if (typeof navigator !== "undefined" && navigator.share){
+    $("shareBtn").style.display = "";
+  }
+  function setCardFormat(format){
+    cardFormat = format;
+    $("fmtFeed").setAttribute("aria-pressed", format === "feed" ? "true" : "false");
+    $("fmtStories").setAttribute("aria-pressed", format === "stories" ? "true" : "false");
+    $("wrappedCard").classList.toggle("stories", format === "stories");
+    $("downloadLabel").textContent = format === "stories"
+      ? "Baixar Stories (PNG 1080×1920)" : "Baixar cartão (PNG)";
+  }
+  $("fmtFeed").addEventListener("click", function(){ setCardFormat("feed"); });
+  $("fmtStories").addEventListener("click", function(){ setCardFormat("stories"); });
   $("copyBtn").addEventListener("click", async function(){
     if (!current) return;
     var text = summaryText(current);
