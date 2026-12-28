@@ -209,26 +209,72 @@
   .wrapped-wrap{display:grid; grid-template-columns:minmax(0,380px) 1fr; gap:22px; align-items:start}
   @media (max-width:760px){ .wrapped-wrap{grid-template-columns:1fr} .wrapped-card{margin:0 auto; width:min(100%,380px)} }
   .wrapped-card{
-    min-height:560px; border-radius:28px; padding:28px; color:#fff; position:relative; overflow:hidden;
+    border-radius:28px; padding:22px; color:#fff; position:relative; overflow:hidden; isolation:isolate;
     background:
-      radial-gradient(420px 300px at 110% -10%, rgba(200,241,105,.55), transparent 60%),
-      radial-gradient(380px 320px at -20% 115%, rgba(124,92,255,.5), transparent 60%),
-      linear-gradient(160deg,#12a150,#0b5c33 70%);
-    box-shadow:var(--shadow); display:flex; flex-direction:column;
+      radial-gradient(420px 300px at 112% -12%, rgba(200,241,105,.55), transparent 60%),
+      radial-gradient(380px 340px at -22% 112%, rgba(124,92,255,.55), transparent 60%),
+      radial-gradient(260px 200px at 108% 62%, rgba(255,107,74,.32), transparent 65%),
+      linear-gradient(155deg,#0da35a,#07784a 42%,#0a5c4a 74%,#2b2a6b);
+    box-shadow:var(--shadow); display:flex; flex-direction:column; gap:12px;
   }
-  .wrapped-card .wc-top{font-weight:800; letter-spacing:.08em; text-transform:uppercase; font-size:.78rem; opacity:.9}
-  .wrapped-card .wc-names{font-family:"Bricolage Grotesque",sans-serif; font-size:clamp(1.5rem,6vw,1.9rem); font-weight:800; line-height:1.12; margin:10px 0 4px; word-break:break-word}
-  .wrapped-card .wc-period{opacity:.88; font-weight:600; font-size:.92rem}
-  .wrapped-card .wc-total{margin-top:auto}
-  .wrapped-card .wc-total .num{font-family:"Bricolage Grotesque",sans-serif; font-size:clamp(2.6rem,10vw,3.4rem); font-weight:800; line-height:1}
-  .wrapped-card .wc-total .lab{font-weight:700; opacity:.9}
-  .wrapped-card .wc-split{display:flex; flex:none; height:18px; border-radius:999px; overflow:hidden; margin:16px 0 8px; background:rgba(255,255,255,.22)}
+  .wrapped-card::before{
+    content:""; position:absolute; z-index:-1; width:330px; height:330px; border-radius:50%;
+    border:36px solid rgba(200,241,105,.20); right:-160px; top:-150px;
+  }
+  .wrapped-card::after{
+    content:""; position:absolute; z-index:-1; width:170px; height:120px; left:-36px; bottom:64px;
+    background-image:radial-gradient(rgba(255,255,255,.4) 2px, transparent 2.6px);
+    background-size:18px 18px; opacity:.45;
+  }
+  .wrapped-card .wc-head{display:flex; justify-content:space-between; align-items:flex-start; gap:12px}
+  .wrapped-card .wc-pill{
+    background:var(--lime); color:#0b2e25; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+    font-size:.66rem; line-height:1.35; padding:7px 12px; border-radius:999px; max-width:62%;
+  }
+  .wrapped-card .wc-ring{
+    position:relative; width:80px; height:80px; flex:none; border-radius:50%;
+    background:rgba(4,36,24,.40); border:1px solid rgba(255,255,255,.28);
+  }
+  .wrapped-card .wc-ring svg{transform:rotate(-90deg); display:block}
+  .wrapped-card .wc-ring .wc-score{position:absolute; inset:0; display:grid; place-content:center; text-align:center; line-height:1.05}
+  .wrapped-card .wc-ring .wc-score b{font-family:"Bricolage Grotesque",sans-serif; font-size:1.5rem; font-weight:800}
+  .wrapped-card .wc-ring .wc-score span{font-size:.58rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; opacity:.9}
+  .wrapped-card .wc-names{font-family:"Bricolage Grotesque",sans-serif; font-size:clamp(1.45rem,6vw,1.85rem); font-weight:800; line-height:1.1; word-break:break-word}
+  .wrapped-card .wc-period{opacity:.92; font-weight:600; font-size:.9rem; margin-top:-6px}
+  .wrapped-card .wc-panel{background:rgba(4,36,24,.38); border:1px solid rgba(255,255,255,.20); border-radius:20px; padding:15px 16px}
+  .wrapped-card .wc-total .num{font-family:"Bricolage Grotesque",sans-serif; font-size:clamp(2.5rem,10vw,3.2rem); font-weight:800; line-height:1}
+  .wrapped-card .wc-total .lab{font-weight:800; font-size:1.02rem; margin-top:3px}
+  .wrapped-card .wc-sub{opacity:.88; font-weight:600; font-size:.84rem; margin-top:3px}
+  .wrapped-card .wc-split{display:flex; flex:none; height:16px; border-radius:999px; overflow:hidden; margin-top:10px; background:rgba(255,255,255,.22)}
   .wrapped-card .wc-split div{height:100%}
-  .wrapped-card .wc-split-lab{display:flex; justify-content:space-between; gap:10px; font-weight:700; font-size:.88rem}
+  .wrapped-card .wc-split-lab{display:flex; justify-content:space-between; gap:10px; font-weight:800; font-size:.88rem}
   .wrapped-card .wc-split-lab span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .wrapped-card .wc-rows{margin-top:16px; display:grid; gap:7px; font-weight:600; font-size:.95rem}
-  .wrapped-card .wc-rows div{display:flex; justify-content:space-between; gap:12px; border-top:1px solid rgba(255,255,255,.25); padding-top:7px}
-  .wrapped-card .wc-foot{margin-top:16px; font-size:.78rem; opacity:.85; font-weight:600}
+  .wrapped-card .wc-chart-title{display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-weight:800; font-size:.88rem; margin-bottom:10px}
+  .wrapped-card .wc-chart-title span{opacity:.85; font-weight:700; font-size:.78rem; white-space:nowrap}
+  .wrapped-card .wc-bars{display:flex; align-items:flex-end; gap:2.5px; height:52px}
+  .wrapped-card .wc-bars i{flex:1; border-radius:4px 4px 2px 2px; background:rgba(200,241,105,.55); min-height:3px}
+  .wrapped-card .wc-bars i.peak{background:#ff8a66}
+  .wrapped-card .wc-axis{display:flex; justify-content:space-between; font-size:.66rem; opacity:.82; font-family:"IBM Plex Mono",monospace; margin-top:6px}
+  .wrapped-card .wc-tiles{display:grid; grid-template-columns:repeat(3,1fr); gap:9px}
+  .wrapped-card .wc-tile{
+    background:rgba(4,36,24,.38); border:1px solid rgba(255,255,255,.18);
+    border-top:3px solid var(--acc,#c8f169); border-radius:16px; padding:10px; min-width:0;
+  }
+  .wrapped-card .wc-tile .l{font-size:.6rem; font-weight:800; letter-spacing:.05em; text-transform:uppercase; opacity:.88; line-height:1.3}
+  .wrapped-card .wc-tile .v{font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:1.08rem; line-height:1.15; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .wrapped-card .wc-tile .s{font-size:.7rem; font-weight:600; opacity:.87; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .wrapped-card .wc-strip-l{font-size:.62rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; opacity:.88; margin-bottom:7px}
+  .wrapped-card .wc-emoji-row{display:flex; flex-wrap:wrap; gap:6px 15px; align-items:center}
+  .wrapped-card .wc-emoji-row .e{font-size:1.4rem; line-height:1.1}
+  .wrapped-card .wc-emoji-row .c{font-family:"IBM Plex Mono",monospace; font-size:.8rem; font-weight:600; margin-left:3px}
+  .wrapped-card .wc-aff{font-size:.86rem; font-weight:700; margin-top:10px; line-height:1.45}
+  .wrapped-card .wc-wd{display:flex; align-items:flex-end; gap:8px; height:64px; margin-top:2px}
+  .wrapped-card .wc-wd .col{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:5px; height:100%}
+  .wrapped-card .wc-wd .col i{display:block; width:100%; border-radius:5px 5px 2px 2px; background:rgba(183,156,255,.65); min-height:3px}
+  .wrapped-card .wc-wd .col.peak i{background:#b79cff}
+  .wrapped-card .wc-wd .col span{font-size:.66rem; font-weight:700; opacity:.88}
+  .wrapped-card .wc-foot{display:flex; justify-content:space-between; gap:8px 14px; flex-wrap:wrap; font-size:.74rem; font-weight:700; opacity:.94; margin-top:auto}
+  .wrapped-card .wc-foot b{font-family:"Bricolage Grotesque",sans-serif; font-size:.84rem}
   .wrapped-actions h3{font-size:1.3rem; margin-bottom:8px}
   .wrapped-actions p{color:var(--muted); margin:0 0 18px}
   .wrapped-actions .btn-row{justify-content:flex-start}
@@ -317,10 +363,19 @@
   .format-toggle button{border:none;background:transparent;border-radius:999px;padding:9px 18px;font-weight:800;color:var(--muted);min-height:40px}
   .format-toggle button[aria-pressed="true"]{background:var(--green);color:#fff}
   @media (prefers-color-scheme: dark){ .format-toggle button[aria-pressed="true"]{color:#06281a} }
-  .wrapped-card.stories{aspect-ratio:9/16;min-height:0;padding:13% 26px 11%}
+  .wrapped-card.stories{min-height:0;padding:34px 24px 28px;gap:15px}
   .wrapped-card .wc-extra{display:none}
-  .wrapped-card.stories .wc-extra{display:flex}
+  .wrapped-card.stories .wc-extra{display:block}
   .wrapped-card.stories .wc-total .num{font-size:clamp(3rem,12vw,3.9rem)}
+  .wrapped-card.stories .wc-bars{height:68px}
+  .wrapped-card.stories .wc-ring{width:92px;height:92px}
+  .wrapped-card.stories .wc-ring svg{width:92px;height:92px}
+  @media (max-width:560px){
+    .wrapped-card .wc-tiles{grid-template-columns:repeat(2,1fr)}
+    .wrapped-card .wc-tile .v{font-size:1.18rem}
+    .wrapped-card .wc-tile .s{font-size:.76rem; white-space:normal}
+    .wrapped-card .wc-chart-title{flex-wrap:wrap}
+  }
   .wrapped-actions .btn-row{margin-bottom:12px}
   .share-note{color:var(--muted);font-size:.9rem;margin:2px 0 0}
 
@@ -536,11 +591,11 @@
         <div class="wrapped-card" id="wrappedCard" aria-label="Cartão de resumo da conversa"></div>
         <div class="wrapped-actions">
           <h3>Cartão pra guardar ou mandar pra pessoa</h3>
-          <p>Baixe o cartão em imagem (PNG) no formato 4:5 ou Stories 9:16 (1080×1920, pronto pro Instagram e pro status do WhatsApp), compartilhe direto pelo aparelho, copie o resumo em texto ou baixe o relatório completo em PDF. Tudo é gerado aqui no seu aparelho, igual ao resto da análise.</p>
+          <p>Baixe o cartão em imagem (PNG) no formato 4:5 ou Stories 9:16 (1080×1920, pronto pro Instagram e pro status do WhatsApp) — com selo de sintonia, gráfico de horários, emojis favoritos, sequência de dias e os recordes da conversa. Também dá pra compartilhar direto pelo aparelho, copiar o resumo em texto ou baixar o relatório completo em PDF. Tudo é gerado aqui no seu aparelho, igual ao resto da análise.</p>
           <div class="btn-row">
             <button class="btn btn-primary" id="downloadBtn" type="button">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v12m0 0l4.5-4.5M12 16L7.5 11.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2.5A1.5 1.5 0 005.5 21h13a1.5 1.5 0 001.5-1.5V17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-              <span id="downloadLabel">Baixar cartão (PNG)</span>
+              <span id="downloadLabel">Baixar cartão 4:5 (PNG 1080×1350)</span>
             </button>
             <button class="btn btn-ghost" id="shareBtn" type="button" style="display:none">Compartilhar</button>
           </div>
@@ -1468,9 +1523,67 @@
     var a = stats.people[0], b = stats.people[1];
     return {a:a, b:b};
   }
+  function shortDuration(sec){
+    if (sec == null || !isFinite(sec)) return "—";
+    if (sec < 55) return "<1 min";
+    var min = sec / 60;
+    if (min < 90) return Math.round(min) + " min";
+    var h = min / 60;
+    if (h < 48) return (Math.round(h * 10) / 10).toLocaleString("pt-BR") + " h";
+    return (Math.round(h / 24 * 10) / 10).toLocaleString("pt-BR") + " dias";
+  }
+  function cardDate(d){
+    return String(d.getDate()).padStart(2, "0") + "/" + MONTHS[d.getMonth()] + "/" + String(d.getFullYear()).slice(2);
+  }
+  function affectionList(stats){
+    return AFFECTION_DEFS.map(function(def){
+      return {label:def.label, count:stats.affection[def.key]};
+    }).filter(function(it){ return it.count > 0; })
+      .sort(function(x, y){ return y.count - x.count; });
+  }
+  function cardSintoniaTitle(stats){
+    if (stats.people.length < 2) return "Ritmo solo";
+    var score = stats.sintonia.score;
+    if (score >= 85) return "Outro nível";
+    if (score >= 70) return "Parceria forte";
+    if (score >= 55) return "Boa sintonia";
+    if (score >= 40) return "Ritmo próprio";
+    return "Cada um no seu tempo";
+  }
+  function cardTiles(stats){
+    var a = stats.people[0], b = stats.people[1];
+    var starter = b ? (a.starters >= b.starters ? a : b) : a;
+    var teAmoLeader = null;
+    stats.people.forEach(function(p){
+      if (p.teAmo > 0 && (!teAmoLeader || p.teAmo > teAmoLeader.teAmo)) teAmoLeader = p;
+    });
+    var medResp = median(stats.responseAll);
+    var fastPct = stats.responseAll.length
+      ? Math.round(stats.responseAll.filter(function(t){ return t <= 60; }).length / stats.responseAll.length * 100)
+      : null;
+    return [
+      {label:"“Te amo”", value:fmt(stats.totalTeAmo) + "×", accent:"#ff8fb8",
+       sub:teAmoLeader ? "quem mais: " + teAmoLeader.name : "ainda não rolou"},
+      {label:"Sequência recorde", value:fmt(stats.bestStreak) + " dias", accent:"#ffd166",
+       sub:stats.currentStreak > 1 ? "atual: " + fmt(stats.currentStreak) + " dias" : "seguidos conversando"},
+      {label:"Resposta típica", value:shortDuration(medResp), accent:"#5eead4",
+       sub:fastPct != null ? fastPct + "% em até 1 min" : "tempo mediano"},
+      {label:"Dia mais intenso", value:fmt(stats.bestDay.count) + " msgs", accent:"#ff8a66",
+       sub:cardDate(stats.bestDay.date) + " · " + WEEKDAYS_SHORT[stats.bestDay.date.getDay()]},
+      {label:"Quem puxa assunto", value:starter.name, accent:"#b79cff",
+       sub:fmt(starter.starters) + " vezes"},
+      {label:"Mídia trocada", value:fmt(stats.totalMedia), accent:"#c8f169",
+       sub:stats.totalLaughs > 0 ? fmt(stats.totalLaughs) + " risadas" : fmt(stats.totalEmojis) + " emojis"}
+    ];
+  }
+
   function renderWrapped(stats){
     var d = wrappedData(stats), a = d.a, b = d.b;
-    var names = b ? a.name + " & " + b.name : a.name;
+    var names = stats.people.length > 2
+      ? stats.people.slice(0, 3).map(function(p){ return p.name; }).join(", ") + "…"
+      : (b ? a.name + " & " + b.name : a.name);
+    var C = 2 * Math.PI * 34;
+    var ringOffset = C * (1 - stats.sintonia.score / 100);
     var splitHtml = "", splitLab = "";
     if (b){
       var rest = Math.max(0, 100 - a.pct - b.pct);
@@ -1478,24 +1591,72 @@
                   '<div style="background:#b79cff;width:' + b.pct + '%"></div>' +
                   (rest > 0.5 ? '<div style="background:rgba(255,255,255,.45);width:' + rest + '%"></div>' : "");
       splitLab = "<span>" + esc(a.name) + " " + Math.round(a.pct) + "%</span><span>" + esc(b.name) + " " + Math.round(b.pct) + "%</span>";
+    } else {
+      var activePct = Math.round(stats.activeDays / Math.max(1, stats.spanDays) * 100);
+      splitHtml = '<div style="background:#c8f169;width:' + activePct + '%"></div>';
+      splitLab = "<span>" + esc(a.name) + "</span><span>" + fmt(stats.activeDays) + " de " + fmt(stats.spanDays) + " dias</span>";
     }
-    var starter = b ? (a.starters >= b.starters ? a : b) : a;
+    var maxHour = Math.max.apply(null, stats.hours.concat([1]));
+    var barsHtml = stats.hours.map(function(v, h){
+      var height = Math.max(6, Math.round(v / maxHour * 100));
+      var alpha = (0.35 + 0.65 * v / maxHour).toFixed(2);
+      var style = h === stats.peakHour ? "" : ' style="height:' + height + '%;background:rgba(200,241,105,' + alpha + ')"';
+      if (h === stats.peakHour) style = ' style="height:' + height + '%"';
+      return '<i class="' + (h === stats.peakHour ? "peak" : "") + '"' + style + ' title="' + h + 'h: ' + fmt(v) + ' mensagens"></i>';
+    }).join("");
+    var orderWd = [1,2,3,4,5,6,0];
+    var maxWd = Math.max.apply(null, stats.weekdays.concat([1]));
+    var wdHtml = orderWd.map(function(wd){
+      var height = Math.max(8, Math.round(stats.weekdays[wd] / maxWd * 72));
+      return '<div class="col' + (wd === stats.peakWeekday ? " peak" : "") + '">' +
+        '<i style="height:' + height + '%" title="' + WEEKDAYS[wd] + ': ' + fmt(stats.weekdays[wd]) + ' mensagens"></i>' +
+        '<span>' + WEEKDAYS_SHORT[wd] + '</span></div>';
+    }).join("");
+    var tilesHtml = cardTiles(stats).map(function(t){
+      return '<div class="wc-tile" style="--acc:' + t.accent + '"><div class="l">' + esc(t.label) + '</div>' +
+        '<div class="v" title="' + esc(t.value) + '">' + esc(t.value) + '</div>' +
+        '<div class="s" title="' + esc(t.sub) + '">' + esc(t.sub) + '</div></div>';
+    }).join("");
+    var emojisHtml = stats.topEmojis.length
+      ? stats.topEmojis.slice(0, 4).map(function(e){
+          return '<span><span class="e">' + esc(e.key) + '</span><span class="c">' + fmt(e.count) + '×</span></span>';
+        }).join("")
+      : '<span style="font-weight:700">sem emojis por aqui</span>';
+    var aff = affectionList(stats).slice(0, 3);
+    var affHtml = aff.length
+      ? "Carinho: " + aff.map(function(it){ return "“" + esc(it.label) + "” " + fmt(it.count) + "×"; }).join(" · ")
+      : "Carinho ainda tímido nas palavras.";
     $("wrappedCard").innerHTML =
-      '<div class="wc-top">Nossa conversa em números</div>' +
-      '<div class="wc-names">' + esc(names) + '</div>' +
-      '<div class="wc-period">' + fmtDate(stats.first) + " — " + fmtDate(stats.last) + '</div>' +
-      '<div class="wc-total"><div class="num">' + fmt(stats.total) + '</div><div class="lab">mensagens trocadas</div></div>' +
-      (b ? '<div class="wc-split">' + splitHtml + '</div><div class="wc-split-lab">' + splitLab + '</div>' : "") +
-      '<div class="wc-rows">' +
-        '<div><span>“Te amo”</span><strong>' + fmt(stats.totalTeAmo) + '×</strong></div>' +
-        '<div><span>Quem puxa assunto</span><strong>' + esc(starter.name) + '</strong></div>' +
-        '<div><span>Dia mais intenso</span><strong>' + fmt(stats.bestDay.count) + ' msgs</strong></div>' +
-        '<div><span>Emoji favorito</span><strong>' + (stats.topEmojis[0] ? esc(stats.topEmojis[0].key) + " " + fmt(stats.topEmojis[0].count) + "×" : "—") + '</strong></div>' +
-        '<div class="wc-extra"><span>' + (stats.sintonia.isGroup ? "Sintonia do grupo" : "Índice de sintonia") + '</span><strong>' + stats.sintonia.score + '/100</strong></div>' +
-        '<div class="wc-extra"><span>Dias conversando</span><strong>' + fmt(stats.activeDays) + ' dias</strong></div>' +
-        '<div class="wc-extra"><span>Sequência recorde</span><strong>' + fmt(stats.bestStreak) + ' dias seguidos</strong></div>' +
+      '<div class="wc-head">' +
+        '<span class="wc-pill">Nossa conversa em números</span>' +
+        '<div class="wc-ring" role="img" aria-label="' + (stats.sintonia.isGroup ? "Sintonia do grupo" : "Índice de sintonia") + ': ' + stats.sintonia.score + ' de 100 — ' + esc(stats.sintonia.title) + '">' +
+          '<svg width="80" height="80" viewBox="0 0 80 80" aria-hidden="true">' +
+            '<circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="7"/>' +
+            '<circle cx="40" cy="40" r="34" fill="none" stroke="#c8f169" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + ringOffset.toFixed(1) + '"/>' +
+          '</svg>' +
+          '<div class="wc-score"><b>' + stats.sintonia.score + '</b><span>sintonia</span></div>' +
+        '</div>' +
       '</div>' +
-      '<div class="wc-foot">Analisado no aparelho, sem enviar a conversa pra ninguém.</div>';
+      '<div class="wc-names">' + esc(names) + '</div>' +
+      '<div class="wc-period">' + fmtDate(stats.first) + " — " + fmtDate(stats.last) + " · " + esc(stats.sintonia.title) + '</div>' +
+      '<div class="wc-panel wc-total"><div class="num">' + fmt(stats.total) + '</div>' +
+        '<div class="lab">mensagens trocadas</div>' +
+        '<div class="wc-sub">' + fmt(stats.activeDays) + ' dias de conversa · ' + fmt(stats.perDay) + ' por dia</div>' +
+        '<div class="wc-split-lab" style="margin-top:14px">' + splitLab + '</div>' +
+        '<div class="wc-split">' + splitHtml + '</div>' +
+      '</div>' +
+      '<div class="wc-panel">' +
+        '<div class="wc-chart-title">Quando a conversa esquenta<span>pico às ' + stats.peakHour + 'h · ' + WEEKDAYS[stats.peakWeekday] + '</span></div>' +
+        '<div class="wc-bars" role="img" aria-label="Mensagens por hora do dia, pico às ' + stats.peakHour + ' horas">' + barsHtml + '</div>' +
+        '<div class="wc-axis"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>23h</span></div>' +
+        '<div class="wc-extra"><div class="wc-chart-title" style="margin:14px 0 4px">Dias da semana<span>' + WEEKDAYS[stats.peakWeekday] + ' lidera</span></div>' +
+        '<div class="wc-wd">' + wdHtml + '</div></div>' +
+      '</div>' +
+      '<div class="wc-tiles">' + tilesHtml + '</div>' +
+      '<div class="wc-panel"><div class="wc-strip-l">Emojis favoritos</div>' +
+        '<div class="wc-emoji-row">' + emojisHtml + '</div>' +
+        '<div class="wc-aff">' + affHtml + '</div></div>' +
+      '<div class="wc-foot"><b>Conversa em Números</b><span>100% no aparelho · sem enviar pra ninguém</span></div>';
   }
 
   function summaryText(stats){
@@ -1533,124 +1694,335 @@
     var canvas = document.createElement("canvas");
     canvas.width = W; canvas.height = H;
     var ctx = canvas.getContext("2d");
+    var DISPLAY = "'Bricolage Grotesque', Archivo, sans-serif";
+    var BODY = "Archivo, sans-serif";
+    var ACCENTS = ["#c8f169", "#b79cff", "#ff8a66", "#ffd166", "#ff8fb8", "#5eead4"];
 
-    var grad = ctx.createLinearGradient(0, 0, W * 0.4, H);
-    grad.addColorStop(0, "#12a150"); grad.addColorStop(1, "#0b5c33");
+    /* ---- fundo vibrante com formas decorativas ---- */
+    var grad = ctx.createLinearGradient(0, 0, W * 0.55, H);
+    grad.addColorStop(0, "#0da35a");
+    grad.addColorStop(0.42, "#07784a");
+    grad.addColorStop(0.74, "#0a5c4a");
+    grad.addColorStop(1, "#2b2a6b");
     ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
-    var glow = ctx.createRadialGradient(W * 1.05, -80, 40, W * 1.05, -80, 640);
-    glow.addColorStop(0, "rgba(200,241,105,.55)"); glow.addColorStop(1, "rgba(200,241,105,0)");
-    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
-    var glow2 = ctx.createRadialGradient(-120, H * 1.05, 40, -120, H * 1.05, 620);
-    glow2.addColorStop(0, "rgba(124,92,255,.5)"); glow2.addColorStop(1, "rgba(124,92,255,0)");
-    ctx.fillStyle = glow2; ctx.fillRect(0, 0, W, H);
 
-    var pad = 84, maxW = W - pad * 2;
-    var L = stories
-      ? {labelY:250, namesY:348, namesSize:84, periodY:412, totalY:790, totalSize:196, totalLabY:862, splitY:962, rowStep:102, footY:H - 176}
-      : {labelY:130, namesY:228, namesSize:76, periodY:288, totalY:540, totalSize:168, totalLabY:602, splitY:690, rowStep:86, footY:H - 70};
-    ctx.fillStyle = "#ffffff";
-    ctx.textBaseline = "alphabetic";
-    ctx.textAlign = "left";
-
-    ctx.font = "800 34px Archivo, sans-serif";
-    ctx.globalAlpha = 0.92;
-    ctx.fillText("NOSSA CONVERSA EM NÚMEROS", pad, L.labelY);
-    ctx.globalAlpha = 1;
-
-    var names = b ? a.name + " & " + b.name : a.name;
-    if (stats.people.length > 2) names = stats.people.slice(0, 3).map(function(p){ return p.name; }).join(", ") + "…";
-    ctx.font = "800 " + L.namesSize + "px 'Bricolage Grotesque', Archivo, sans-serif";
-    ctx.fillText(truncate(ctx, names, maxW), pad, L.namesY);
-
-    ctx.font = "600 38px Archivo, sans-serif";
-    ctx.globalAlpha = 0.9;
-    ctx.fillText(fmtDate(stats.first) + " — " + fmtDate(stats.last), pad, L.periodY);
-    ctx.globalAlpha = 1;
-
-    ctx.font = "800 " + L.totalSize + "px 'Bricolage Grotesque', Archivo, sans-serif";
-    ctx.fillText(fmt(stats.total), pad, L.totalY);
-    ctx.font = "700 42px Archivo, sans-serif";
-    ctx.globalAlpha = 0.92;
-    ctx.fillText("mensagens trocadas", pad, L.totalLabY);
-    ctx.globalAlpha = 1;
-
-    if (stories){
-      // sintonia badge
-      var cx = W - pad - 104, cy = 660, r = 104;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(255,255,255,.28)"; ctx.lineWidth = 16; ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * stats.sintonia.score / 100);
-      ctx.strokeStyle = "#c8f169"; ctx.lineCap = "round"; ctx.stroke();
-      ctx.fillStyle = "#ffffff";
-      ctx.textAlign = "center";
-      ctx.font = "800 84px 'Bricolage Grotesque', Archivo, sans-serif";
-      ctx.fillText(String(stats.sintonia.score), cx, cy + 16);
-      ctx.font = "700 30px Archivo, sans-serif";
-      ctx.globalAlpha = 0.92;
-      ctx.fillText("sintonia", cx, cy + 58);
-      ctx.globalAlpha = 1;
-      ctx.textAlign = "left";
+    function glow(x, y, r, color){
+      var g = ctx.createRadialGradient(x, y, 30, x, y, r);
+      g.addColorStop(0, color); g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     }
+    glow(W * 1.06, -90, 680, "rgba(200,241,105,.55)");
+    glow(-140, H * 1.04, 660, "rgba(124,92,255,.55)");
+    glow(W * 1.08, H * 0.62, 480, "rgba(255,107,74,.30)");
 
-    var y = L.splitY;
-    if (b){
-      var barH = 44, r2 = barH / 2;
-      ctx.fillStyle = "rgba(255,255,255,.22)";
-      roundRect(ctx, pad, y, maxW, barH, r2); ctx.fill();
+    // anéis grandes cortados nas bordas
+    ctx.lineWidth = 52; ctx.strokeStyle = "rgba(200,241,105,.20)";
+    ctx.beginPath(); ctx.arc(W + 60, -70, 310, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 44; ctx.strokeStyle = "rgba(183,156,255,.22)";
+    ctx.beginPath(); ctx.arc(-90, H + 50, 270, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,255,255,.16)";
+    ctx.beginPath(); ctx.arc(W - 120, H * 0.40, 92, 0, Math.PI * 2); ctx.stroke();
+
+    // balões de conversa vazados
+    ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,255,255,.13)";
+    roundRect(ctx, -76, H * 0.44, 250, 136, 38); ctx.stroke();
+    roundRect(ctx, W - 168, H * 0.27, 270, 146, 40); ctx.stroke();
+
+    // grade de pontinhos
+    ctx.fillStyle = "rgba(255,255,255,.34)";
+    function dots(x0, y0, cols, rows){
+      for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++){
+        ctx.beginPath(); ctx.arc(x0 + c * 27, y0 + r * 27, 3.2, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    dots(W - 292, stories ? 210 : 118, 8, 4);
+    dots(46, H - (stories ? 330 : 250), 7, 4);
+
+    // confetes determinísticos atrás dos painéis
+    var rnd = mulberry32(20261228);
+    for (var ci = 0; ci < 56; ci++){
+      var cxp = rnd() * W, cyp = rnd() * H, cs = 5 + rnd() * 9;
       ctx.save();
-      roundRect(ctx, pad, y, maxW, barH, r2); ctx.clip();
-      ctx.fillStyle = "#c8f169";
-      ctx.fillRect(pad, y, maxW * a.pct / 100, barH);
-      ctx.fillStyle = "#b79cff";
-      ctx.fillRect(pad + maxW * a.pct / 100, y, maxW * b.pct / 100, barH);
+      ctx.translate(cxp, cyp); ctx.rotate(rnd() * Math.PI);
+      ctx.globalAlpha = 0.10 + rnd() * 0.20;
+      ctx.fillStyle = ACCENTS[ci % ACCENTS.length];
+      if (ci % 3 === 0){ ctx.beginPath(); ctx.arc(0, 0, cs / 2, 0, Math.PI * 2); ctx.fill(); }
+      else ctx.fillRect(-cs / 2, -cs / 4, cs, cs / 2);
       ctx.restore();
-      y += barH + 52;
-      ctx.font = "700 38px Archivo, sans-serif";
-      ctx.fillStyle = "#ffffff";
-      var leftLab = truncate(ctx, a.name + " " + Math.round(a.pct) + "%", maxW * 0.48);
-      var rightLab = truncate(ctx, b.name + " " + Math.round(b.pct) + "%", maxW * 0.48);
-      ctx.textAlign = "left"; ctx.fillText(leftLab, pad, y);
-      ctx.textAlign = "right"; ctx.fillText(rightLab, W - pad, y);
-      ctx.textAlign = "left";
-      y += stories ? 84 : 66;
-    } else {
-      y += 40;
+    }
+    ctx.globalAlpha = 1;
+
+    /* ---- helpers de desenho ---- */
+    var pad = stories ? 80 : 72;
+    var maxW = W - pad * 2;
+    function panel(x, y, w, h){
+      roundRect(ctx, x, y, w, h, 30);
+      ctx.fillStyle = "rgba(4,36,24,.40)"; ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.20)"; ctx.lineWidth = 2; ctx.stroke();
+    }
+    function setFont(size, weight, family){
+      ctx.font = weight + " " + size + "px " + (family || BODY);
+    }
+    function text(str, x, y, size, weight, color, align, family, alpha){
+      setFont(size, weight, family);
+      ctx.fillStyle = color || "#ffffff";
+      ctx.textAlign = align || "left";
+      ctx.globalAlpha = alpha == null ? 1 : alpha;
+      ctx.fillText(str, x, y);
+      ctx.globalAlpha = 1;
+      return ctx.measureText(str).width;
+    }
+    function drawFit(str, x, y, maxWidth, size, weight, color, align, family, alpha){
+      var s = size;
+      setFont(s, weight, family);
+      while (s > 18 && ctx.measureText(str).width > maxWidth){
+        s -= 2; setFont(s, weight, family);
+      }
+      return text(truncate(ctx, str, maxWidth), x, y, s, weight, color, align, family, alpha);
+    }
+    function tracked(str, x, y, size, weight, color, align, spacing, alpha){
+      try { ctx.letterSpacing = (spacing || 2) + "px"; } catch (e){}
+      var w = text(str, x, y, size, weight, color, align, BODY, alpha);
+      try { ctx.letterSpacing = "0px"; } catch (e){}
+      return w;
     }
 
-    var starter = b ? (a.starters >= b.starters ? a : b) : a;
-    var rows = [
-      ["“Te amo”", fmt(stats.totalTeAmo) + "×"],
-      ["Quem puxa assunto", starter.name],
-      ["Dia mais intenso", fmt(stats.bestDay.count) + " msgs"],
-      ["Emoji favorito", stats.topEmojis[0] ? stats.topEmojis[0].key + " " + fmt(stats.topEmojis[0].count) + "×" : "—"]
-    ];
-    if (stories){
-      rows.push([stats.sintonia.isGroup ? "Sintonia do grupo" : "Índice de sintonia", stats.sintonia.score + "/100"]);
-      rows.push(["Dias conversando", fmt(stats.activeDays) + " dias"]);
-      rows.push(["Sequência recorde", fmt(stats.bestStreak) + " dias seguidos"]);
+    var L = stories
+      ? {pillY:132, pillH:50, pillSize:30, namesY:262, namesSize:82, periodY:316, periodSize:40,
+         heroY:344, heroH:300, totalSize:172, ringR:104,
+         splitY:662, splitH:126, chartY:806, chartH:272,
+         extraY:1094, extraH:204, tilesY:1314, tileH:148,
+         stripY:1638, stripH:100, footY:1786}
+      : {pillY:52, pillH:46, pillSize:27, namesY:172, namesSize:72, periodY:218, periodSize:36,
+         heroY:242, heroH:232, totalSize:140, ringR:84,
+         splitY:490, splitH:112, chartY:618, chartH:222,
+         extraY:0, extraH:0, tilesY:856, tileH:150,
+         stripY:1184, stripH:96, footY:1322};
+    ctx.textBaseline = "alphabetic";
+
+    /* ---- cabeçalho ---- */
+    var pillLabel = "NOSSA CONVERSA EM NÚMEROS";
+    setFont(L.pillSize, 800, BODY);
+    var pillW = Math.min(maxW, ctx.measureText(pillLabel).width + 84);
+    roundRect(ctx, pad, L.pillY, pillW, L.pillH, L.pillH / 2);
+    ctx.fillStyle = "#c8f169"; ctx.fill();
+    tracked(pillLabel, pad + 26, L.pillY + L.pillH / 2 + L.pillSize * 0.36,
+      L.pillSize, 800, "#0b2e25", "left", 1.5);
+
+    var names = stats.people.length > 2
+      ? stats.people.slice(0, 3).map(function(p){ return p.name; }).join(", ") + "…"
+      : (b ? a.name + " & " + b.name : a.name);
+    drawFit(names, pad, L.namesY, maxW, L.namesSize, 800, "#ffffff", "left", DISPLAY);
+    text(fmtDate(stats.first) + " — " + fmtDate(stats.last), pad, L.periodY,
+      L.periodSize, 600, "#ffffff", "left", BODY, 0.92);
+
+    /* ---- painel principal: total + selo de sintonia ---- */
+    panel(pad, L.heroY, maxW, L.heroH);
+    var ringR = L.ringR;
+    var ringCx = W - pad - 44 - ringR;
+    var ringCy = L.heroY + L.heroH * 0.43;
+    var totalMaxW = ringCx - ringR - pad - 70;
+    drawFit(fmt(stats.total), pad + 36, L.heroY + L.heroH * 0.52,
+      totalMaxW, L.totalSize, 800, "#ffffff", "left", DISPLAY);
+    text("mensagens trocadas", pad + 38, L.heroY + L.heroH * 0.74,
+      stories ? 44 : 38, 800, "#ffffff", "left", BODY, 0.96);
+    drawFit(fmt(stats.activeDays) + " dias de conversa · " + fmt(stats.perDay) + " por dia",
+      pad + 38, L.heroY + L.heroH * 0.90, totalMaxW + 20,
+      stories ? 32 : 28, 600, "#ffffff", "left", BODY, 0.88);
+
+    // anel de sintonia
+    ctx.beginPath(); ctx.arc(ringCx, ringCy, ringR, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(255,255,255,.26)"; ctx.lineWidth = stories ? 22 : 18; ctx.stroke();
+    var ringGrad = ctx.createLinearGradient(ringCx - ringR, ringCy - ringR, ringCx + ringR, ringCy + ringR);
+    ringGrad.addColorStop(0, "#c8f169"); ringGrad.addColorStop(1, "#5eead4");
+    var endAngle = -Math.PI / 2 + Math.PI * 2 * stats.sintonia.score / 100;
+    ctx.beginPath(); ctx.arc(ringCx, ringCy, ringR, -Math.PI / 2, endAngle);
+    ctx.strokeStyle = ringGrad; ctx.lineCap = "round"; ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(ringCx + Math.cos(endAngle) * ringR, ringCy + Math.sin(endAngle) * ringR,
+      stories ? 13 : 11, 0, Math.PI * 2);
+    ctx.fillStyle = "#ff8a66"; ctx.fill();
+    text(String(stats.sintonia.score), ringCx, ringCy + ringR * 0.20,
+      Math.round(ringR * 0.95), 800, "#ffffff", "center", DISPLAY);
+    tracked("SINTONIA", ringCx, ringCy + ringR * 0.54,
+      stories ? 26 : 23, 800, "#ffffff", "center", 2, 0.92);
+    drawFit(cardSintoniaTitle(stats), ringCx, L.heroY + L.heroH - 20,
+      ringR * 2 + 64, stories ? 30 : 27, 700, "#c8f169", "center", BODY);
+
+    /* ---- divisão de mensagens ---- */
+    panel(pad, L.splitY, maxW, L.splitH);
+    var splitLabY = L.splitY + L.splitH * 0.40;
+    var splitBarY = L.splitY + L.splitH * 0.52;
+    var splitBarH = L.splitH * 0.32;
+    var innerX = pad + 32, innerW = maxW - 64;
+    if (b){
+      drawFit(a.name + " " + Math.round(a.pct) + "%", innerX, splitLabY,
+        innerW * 0.47, stories ? 37 : 34, 800, "#c8f169", "left", BODY);
+      drawFit(b.name + " " + Math.round(b.pct) + "%", pad + maxW - 32, splitLabY,
+        innerW * 0.47, stories ? 37 : 34, 800, "#d6c6ff", "right", BODY);
+    } else {
+      drawFit(a.name, innerX, splitLabY, innerW * 0.55, stories ? 37 : 34, 800, "#c8f169", "left", BODY);
+      text(fmt(stats.activeDays) + " de " + fmt(stats.spanDays) + " dias",
+        pad + maxW - 32, splitLabY, stories ? 37 : 34, 800, "#ffffff", "right", BODY, 0.92);
     }
-    rows.forEach(function(row){
-      ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(pad, y - 44); ctx.lineTo(W - pad, y - 44); ctx.stroke();
-      ctx.fillStyle = "#ffffff"; ctx.globalAlpha = 0.92;
-      ctx.font = "600 42px Archivo, sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText(row[0], pad, y);
-      ctx.globalAlpha = 1;
-      ctx.font = "800 42px Archivo, sans-serif";
-      ctx.textAlign = "right";
-      ctx.fillText(truncate(ctx, row[1], maxW * 0.5), W - pad, y);
-      ctx.textAlign = "left";
-      y += L.rowStep;
+    roundRect(ctx, innerX, splitBarY, innerW, splitBarH, splitBarH / 2);
+    ctx.fillStyle = "rgba(255,255,255,.20)"; ctx.fill();
+    ctx.save();
+    roundRect(ctx, innerX, splitBarY, innerW, splitBarH, splitBarH / 2); ctx.clip();
+    if (b){
+      ctx.fillStyle = "#c8f169";
+      ctx.fillRect(innerX, splitBarY, innerW * a.pct / 100, splitBarH);
+      ctx.fillStyle = "#b79cff";
+      ctx.fillRect(innerX + innerW * a.pct / 100, splitBarY, innerW * b.pct / 100, splitBarH);
+      var restPct = Math.max(0, 100 - a.pct - b.pct);
+      if (restPct > 0.5){
+        ctx.fillStyle = "rgba(255,255,255,.45)";
+        ctx.fillRect(innerX + innerW * (a.pct + b.pct) / 100, splitBarY, innerW * restPct / 100, splitBarH);
+      }
+    } else {
+      ctx.fillStyle = "#c8f169";
+      ctx.fillRect(innerX, splitBarY,
+        innerW * Math.min(1, stats.activeDays / Math.max(1, stats.spanDays)), splitBarH);
+    }
+    ctx.fillStyle = "rgba(255,255,255,.22)";
+    ctx.fillRect(innerX, splitBarY, innerW, splitBarH * 0.38);
+    ctx.restore();
+    if (b && restPct >= 10){
+      drawFit("outros " + Math.round(restPct) + "%",
+        innerX + innerW * (a.pct + b.pct + restPct / 2) / 100,
+        splitBarY + splitBarH / 2 + 9, innerW * restPct / 100 - 10,
+        25, 800, "#0b2e25", "center", BODY, 0.85);
+    }
+
+    /* ---- mini gráfico de horários ---- */
+    panel(pad, L.chartY, maxW, L.chartH);
+    text("Quando a conversa esquenta", innerX, L.chartY + 50, 33, 800, "#ffffff", "left", DISPLAY);
+    text("pico às " + stats.peakHour + "h · " + WEEKDAYS[stats.peakWeekday],
+      pad + maxW - 32, L.chartY + 50, 29, 700, "#ffd166", "right", BODY, 0.95);
+    var barsBottom = L.chartY + L.chartH - 46;
+    var maxBarH = L.chartH - 132;
+    var maxHourVal = Math.max.apply(null, stats.hours.concat([1]));
+    ctx.strokeStyle = "rgba(255,255,255,.13)"; ctx.lineWidth = 2;
+    ctx.setLineDash([6, 8]);
+    [0.33, 0.66, 1].forEach(function(f){
+      ctx.beginPath();
+      ctx.moveTo(innerX, barsBottom - maxBarH * f);
+      ctx.lineTo(innerX + innerW, barsBottom - maxBarH * f);
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    var barGap = 6;
+    var barW = (innerW - barGap * 23) / 24;
+    stats.hours.forEach(function(v, h){
+      var bh = Math.max(8, v / maxHourVal * maxBarH);
+      var bx = innerX + h * (barW + barGap);
+      var alpha = 0.38 + 0.62 * v / maxHourVal;
+      ctx.fillStyle = h === stats.peakHour ? "#ff8a66"
+        : (h < 6 ? "rgba(183,156,255," + alpha.toFixed(2) + ")"
+                 : "rgba(200,241,105," + alpha.toFixed(2) + ")");
+      roundRect(ctx, bx, barsBottom - bh, barW, bh, Math.min(8, barW / 2)); ctx.fill();
+      if (h === stats.peakHour){
+        text(fmt(v), bx + barW / 2, barsBottom - bh - 10, 25, 800, "#ff8a66", "center", BODY);
+      }
+    });
+    [0, 6, 12, 18, 23].forEach(function(h){
+      text(h + "h", innerX + h * (barW + barGap) + barW / 2,
+        L.chartY + L.chartH - 14, 24, 600, "#ffffff", "center", BODY, 0.82);
     });
 
-    ctx.font = "600 30px Archivo, sans-serif";
-    ctx.globalAlpha = 0.85;
-    ctx.fillStyle = "#ffffff";
-    ctx.fillText("Analisado no aparelho, sem enviar a conversa pra ninguém.", pad, L.footY);
-    ctx.globalAlpha = 1;
+    /* ---- Stories: dias da semana + sintonia por dentro ---- */
+    if (stories){
+      panel(pad, L.extraY, maxW, L.extraH);
+      var midX = pad + maxW / 2;
+      text("Dias da semana", innerX, L.extraY + 48, 31, 800, "#ffffff", "left", DISPLAY);
+      text("Sintonia por dentro", midX + 24, L.extraY + 48, 31, 800, "#ffffff", "left", DISPLAY);
+      ctx.strokeStyle = "rgba(255,255,255,.18)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(midX, L.extraY + 28); ctx.lineTo(midX, L.extraY + L.extraH - 28); ctx.stroke();
+
+      var orderWd = [1,2,3,4,5,6,0];
+      var maxWdVal = Math.max.apply(null, stats.weekdays.concat([1]));
+      var wdAreaW = maxW / 2 - 72;
+      var wdGap = 14, wdW = (wdAreaW - wdGap * 6) / 7;
+      var wdBottom = L.extraY + 158;
+      orderWd.forEach(function(wd, i){
+        var v = stats.weekdays[wd];
+        var bh = Math.max(8, v / maxWdVal * 88);
+        var bx = innerX + i * (wdW + wdGap);
+        ctx.fillStyle = wd === stats.peakWeekday ? "#b79cff"
+          : "rgba(183,156,255," + (0.38 + 0.5 * v / maxWdVal).toFixed(2) + ")";
+        roundRect(ctx, bx, wdBottom - bh, wdW, bh, 7); ctx.fill();
+        if (wd === stats.peakWeekday){
+          text(fmt(v), bx + wdW / 2, wdBottom - bh - 9, 22, 800, "#d6c6ff", "center", BODY);
+        }
+        text(WEEKDAYS_SHORT[wd], bx + wdW / 2, L.extraY + 188, 23, 700, "#ffffff", "center", BODY, 0.88);
+      });
+
+      var partsX = midX + 24, partsW = maxW / 2 - 56;
+      stats.sintonia.parts.slice(0, 5).forEach(function(part, i){
+        var ry = L.extraY + 82 + i * 25;
+        drawFit(part.label, partsX, ry, 168, 24, 700, "#ffffff", "left", BODY, 0.92);
+        var trackX = partsX + 180, trackW = partsW - 180 - 52;
+        roundRect(ctx, trackX, ry - 15, trackW, 13, 7);
+        ctx.fillStyle = "rgba(255,255,255,.18)"; ctx.fill();
+        roundRect(ctx, trackX, ry - 15, Math.max(13, trackW * part.value / 100), 13, 7);
+        ctx.fillStyle = ACCENTS[i % ACCENTS.length]; ctx.fill();
+        text(String(part.value), partsX + partsW, ry, 24, 800, "#ffffff", "right", BODY);
+      });
+    }
+
+    /* ---- grade de destaques ---- */
+    var tiles = cardTiles(stats);
+    var tileGap = 14;
+    var tileW = (maxW - tileGap * 2) / 3;
+    tiles.forEach(function(tile, i){
+      var tx = pad + (i % 3) * (tileW + tileGap);
+      var ty = L.tilesY + Math.floor(i / 3) * (L.tileH + tileGap);
+      panel(tx, ty, tileW, L.tileH);
+      roundRect(ctx, tx + 20, ty + 16, 46, 9, 5);
+      ctx.fillStyle = tile.accent; ctx.fill();
+      drawFit(tile.label.toUpperCase(), tx + 20, ty + 58, tileW - 40,
+        24, 800, "#ffffff", "left", BODY, 0.88);
+      drawFit(tile.value, tx + 20, ty + 106, tileW - 40,
+        46, 800, "#ffffff", "left", DISPLAY);
+      drawFit(tile.sub, tx + 20, ty + L.tileH - 16, tileW - 40,
+        26, 600, "#ffffff", "left", BODY, 0.88);
+    });
+
+    /* ---- emojis + carinho ---- */
+    panel(pad, L.stripY, maxW, L.stripH);
+    var dividerX = pad + maxW * 0.56;
+    ctx.strokeStyle = "rgba(255,255,255,.18)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(dividerX, L.stripY + 20); ctx.lineTo(dividerX, L.stripY + L.stripH - 20); ctx.stroke();
+    tracked("EMOJIS FAVORITOS", innerX, L.stripY + 36, 22, 800, "#ffffff", "left", 1.5, 0.88);
+    tracked("CARINHO EM PALAVRAS", dividerX + 28, L.stripY + 36, 22, 800, "#ffffff", "left", 1.5, 0.88);
+    var stripBaseY = L.stripY + L.stripH - 22;
+    if (stats.topEmojis.length){
+      var ex = innerX;
+      stats.topEmojis.slice(0, 4).forEach(function(e){
+        setFont(44, 400, "'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif");
+        var ew = ctx.measureText(e.key).width;
+        setFont(27, 700, BODY);
+        var cw = ctx.measureText(fmt(e.count) + "×").width;
+        if (ex + ew + 6 + cw > dividerX - 24) return;
+        text(e.key, ex, stripBaseY, 44, 400, "#ffffff", "left",
+          "'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif");
+        text(fmt(e.count) + "×", ex + ew + 6, stripBaseY - 2, 27, 700, "#ffffff", "left", BODY, 0.92);
+        ex += ew + 6 + cw + 26;
+      });
+    } else {
+      text("sem emojis por aqui", innerX, stripBaseY - 4, 30, 700, "#ffffff", "left", BODY, 0.9);
+    }
+    var aff = affectionList(stats).slice(0, 2);
+    var affText = aff.length
+      ? aff.map(function(it){ return it.label + " " + fmt(it.count) + "×"; }).join(" · ")
+      : "ainda tímido nas palavras";
+    drawFit(affText, dividerX + 28, stripBaseY - 4,
+      pad + maxW - 32 - (dividerX + 28), 31, 700, "#ffd9e8", "left", BODY);
+
+    /* ---- rodapé com a marca ---- */
+    text("Conversa em Números", pad, L.footY, 31, 800, "#ffffff", "left", DISPLAY, 0.97);
+    drawFit("100% no aparelho · sem enviar pra ninguém", W - pad, L.footY,
+      maxW * 0.62, 26, 600, "#ffffff", "right", BODY, 0.9);
     return canvas;
   }
 
@@ -2113,7 +2485,7 @@
     $("fmtStories").setAttribute("aria-pressed", format === "stories" ? "true" : "false");
     $("wrappedCard").classList.toggle("stories", format === "stories");
     $("downloadLabel").textContent = format === "stories"
-      ? "Baixar Stories (PNG 1080×1920)" : "Baixar cartão (PNG)";
+      ? "Baixar Stories (PNG 1080×1920)" : "Baixar cartão 4:5 (PNG 1080×1350)";
   }
   $("fmtFeed").addEventListener("click", function(){ setCardFormat("feed"); });
   $("fmtStories").addEventListener("click", function(){ setCardFormat("stories"); });
