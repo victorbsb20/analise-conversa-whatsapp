@@ -776,19 +776,67 @@
   /* ================= Stats ================= */
   var RE_MEDIA = /(<m[ií]dia oculta>|<media omitted>|m[ií]dia oculta|imagem omitida|image omitted|v[ií]deo omitido|video omitted|[aá]udio omitido|audio omitted|figurinha omitida|sticker omitted|gif omitido|documento omitido|document omitted|arquivo anexado|file attached|imagem ocultada|v[ií]deo ocultado|[aá]udio ocultado|figurinha ocultada|<anexo:|\b(?:IMG|VID|PTT|AUD|DOC|STK)-\d{8}-WA\d+)/i;
   var RE_DELETED = /(mensagem apagada|voc[êe] apagou esta mensagem|esta mensagem foi apagada|this message was deleted|you deleted this message)/i;
-  var RE_LAUGH = /(k{3,}|rs{2,}|ha(ha)+|he(he)+|hue(hue)+|kakaka)/i;
-  var RE_TE_AMO = /te\s*amo/gi;
   var RE_EMOJI = /\p{Extended_Pictographic}(?:\uFE0F)?(?:[\u{1F3FB}-\u{1F3FF}])?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F)?(?:[\u{1F3FB}-\u{1F3FF}])?)*/gu;
+
+  /* Contagem por palavra inteira: o texto vira uma lista de palavras
+     (minúsculas, sem acento) e só conta palavra/expressão completa,
+     nunca pedaço de outra palavra. É o que evita "te amo" casar com
+     "atenção" + "informamos", "representamos", "tamos" ou "festejo",
+     "vida" casar dentro de "dúvida" e "amor" dentro de "namoro".
+     Escolhas: "saudade" e "saudades" contam as duas (variação da mesma
+     palavra); "amor" e "vida" só no singular exato. */
+  function wordTokens(text){
+    return stripAccents(text.toLowerCase()).match(/[a-z]+(?:-[a-z]+)*/g) || [];
+  }
+  function flatTokens(tokens){
+    var out = [];
+    tokens.forEach(function(t){
+      t.split("-").forEach(function(part){ out.push(part); });
+    });
+    return out;
+  }
+  function isAmo(t){ return /^amo+$/.test(t); } // amo, amoo, amooo…
+  /* "te amo", "amo você/voce/vc", "amo-te" e o grudado "teamo" (palavra
+     inteira) contam; cada declaração conta uma vez só, então
+     "te amo você" é 1, não 2. */
+  function countTeAmo(tokens){
+    var n = 0;
+    for (var i = 0; i < tokens.length; i++){
+      var t = tokens[i], next = tokens[i + 1];
+      if (/^teamo+$/.test(t) || /^te-amo+$/.test(t) || /^amo+-te$/.test(t)){ n++; continue; }
+      if (t === "te" && next && isAmo(next)){ n++; i++; continue; }
+      if (isAmo(t) && (next === "voce" || next === "vc")){ n++; i++; continue; }
+    }
+    return n;
+  }
   var AFFECTION_DEFS = [
-    {key:"amor", label:"amor", re:/\bamor\b/gi},
-    {key:"vida", label:"vida", re:/\bvida\b/gi},
-    {key:"saudade", label:"saudade", re:/\bsaudades?\b/gi},
-    {key:"bomDia", label:"bom dia", re:/\bbom dia\b/gi},
-    {key:"boaNoite", label:"boa noite", re:/\bboa noite\b/gi}
+    {key:"amor", label:"amor", words:["amor"]},
+    {key:"vida", label:"vida", words:["vida"]},
+    {key:"saudade", label:"saudade", words:["saudade", "saudades"]},
+    {key:"bomDia", label:"bom dia", phrase:["bom", "dia"]},
+    {key:"boaNoite", label:"boa noite", phrase:["boa", "noite"]}
   ];
+  function countAffection(flat, def){
+    var n = 0, i;
+    if (def.words){
+      for (i = 0; i < flat.length; i++) if (def.words.indexOf(flat[i]) >= 0) n++;
+    } else {
+      for (i = 0; i + 1 < flat.length; i++){
+        if (flat[i] === def.phrase[0] && flat[i + 1] === def.phrase[1]){ n++; i++; }
+      }
+    }
+    return n;
+  }
+  /* Risada só quando é a palavra inteira: kkkk, rsrs, haha, hehe,
+     huehue, kakaka. Pedaço dentro de outra palavra não conta. */
+  var RE_LAUGH_TOKEN = /^(?:k{3,}|(?:rs){2,}|rs{2,}|(?:ha){2,}|(?:he){2,}|(?:hue){2,}|(?:ka){3,})$/;
+  function hasLaugh(flat){
+    for (var i = 0; i < flat.length; i++) if (RE_LAUGH_TOKEN.test(flat[i])) return true;
+    return false;
+  }
   function classifyMedia(text){
     if (/figurinha|sticker|\.webp\b/i.test(text)) return "Figurinhas";
-    if (/gif/i.test(text)) return "GIFs";
+    if (/\bgifs?\b/i.test(text)) return "GIFs";
     if (/[aá]udio|audio|\bPTT-\d|\.(?:opus|m4a|mp3|aac|ogg|oga|wav|amr)\b/i.test(text)) return "Áudios";
     if (/v[ií]deo|video|\.(?:mp4|mov|mkv|webm)\b/i.test(text)) return "Vídeos";
     if (/imagem|foto|image|photo|\.(?:jpg|jpeg|png|heic)\b/i.test(text)) return "Fotos";
@@ -900,15 +948,16 @@
       }
       if (isDeleted) p.deleted++;
       p.links += (text.match(/https?:\/\/|www\./gi) || []).length;
+      var msgTokens = wordTokens(text);
+      var msgFlat = flatTokens(msgTokens);
       AFFECTION_DEFS.forEach(function(def){
-        var hits = text.match(def.re);
-        if (hits){ p.affection[def.key] += hits.length; affectionTotals[def.key] += hits.length; }
+        var hits = countAffection(msgFlat, def);
+        if (hits){ p.affection[def.key] += hits; affectionTotals[def.key] += hits; }
       });
-      if (RE_LAUGH.test(text)) p.laughs++;
+      if (hasLaugh(msgFlat)) p.laughs++;
       var qm = (text.match(/\?/g) || []).length;
       if (qm > 0){ p.questions++; p.questionMarks += qm; }
-      var ta = text.match(RE_TE_AMO);
-      if (ta) p.teAmo += ta.length;
+      p.teAmo += countTeAmo(msgTokens);
 
       var emojis = text.match(RE_EMOJI) || [];
       // digits/#/* can match Extended_Pictographic in some engines; keep only real pictographs
