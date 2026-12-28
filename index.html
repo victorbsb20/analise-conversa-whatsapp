@@ -459,7 +459,7 @@
         <span class="chip">Palavras mais usadas</span>
         <span class="chip">Emojis favoritos</span>
         <span class="chip">Contagem de “te amo”</span>
-        <span class="chip">Mídia e apagadas</span>
+        <span class="chip">Mídia, áudios e apagadas</span>
         <span class="chip">Risadas e perguntas</span>
         <span class="chip">Dia mais intenso</span>
         <span class="chip">Maior silêncio</span>
@@ -774,7 +774,7 @@
   }
 
   /* ================= Stats ================= */
-  var RE_MEDIA = /(<m[ií]dia oculta>|<media omitted>|m[ií]dia oculta|imagem omitida|image omitted|v[ií]deo omitido|video omitted|[aá]udio omitido|audio omitted|figurinha omitida|sticker omitted|gif omitido|documento omitido|document omitted|arquivo anexado|file attached|imagem ocultada|v[ií]deo ocultado|[aá]udio ocultado|figurinha ocultada)/i;
+  var RE_MEDIA = /(<m[ií]dia oculta>|<media omitted>|m[ií]dia oculta|imagem omitida|image omitted|v[ií]deo omitido|video omitted|[aá]udio omitido|audio omitted|figurinha omitida|sticker omitted|gif omitido|documento omitido|document omitted|arquivo anexado|file attached|imagem ocultada|v[ií]deo ocultado|[aá]udio ocultado|figurinha ocultada|<anexo:|\b(?:IMG|VID|PTT|AUD|DOC|STK)-\d{8}-WA\d+)/i;
   var RE_DELETED = /(mensagem apagada|voc[êe] apagou esta mensagem|esta mensagem foi apagada|this message was deleted|you deleted this message)/i;
   var RE_LAUGH = /(k{3,}|rs{2,}|ha(ha)+|he(he)+|hue(hue)+|kakaka)/i;
   var RE_TE_AMO = /te\s*amo/gi;
@@ -787,13 +787,53 @@
     {key:"boaNoite", label:"boa noite", re:/\bboa noite\b/gi}
   ];
   function classifyMedia(text){
-    if (/figurinha|sticker/i.test(text)) return "Figurinhas";
+    if (/figurinha|sticker|\.webp\b/i.test(text)) return "Figurinhas";
     if (/gif/i.test(text)) return "GIFs";
-    if (/[aá]udio|audio/i.test(text)) return "Áudios";
-    if (/v[ií]deo|video/i.test(text)) return "Vídeos";
-    if (/imagem|foto|image|photo/i.test(text)) return "Fotos";
+    if (/[aá]udio|audio|\bPTT-\d|\.(?:opus|m4a|mp3|aac|ogg|oga|wav|amr)\b/i.test(text)) return "Áudios";
+    if (/v[ií]deo|video|\.(?:mp4|mov|mkv|webm)\b/i.test(text)) return "Vídeos";
+    if (/imagem|foto|image|photo|\.(?:jpg|jpeg|png|heic)\b/i.test(text)) return "Fotos";
     if (/documento|document|arquivo|file/i.test(text)) return "Documentos";
     return "Mídia (tipo não informado)";
+  }
+
+  /* Áudio transcrito pelo WhatsApp: na exportação, o texto da transcrição vem
+     junto da mensagem de áudio. Esse texto não foi digitado, então fica fora
+     de todas as estatísticas de texto (palavras, "te amo", carinho, emojis,
+     risadas, perguntas, links). O que entra na conta é quantos áudios cada
+     pessoa mandou. Só tratamos como áudio com marcador claro, pra não
+     descartar texto digitado de verdade. */
+  var RE_AUDIO_OMITTED = /(?:[aá]udio|audio|mensagem de voz|voice message|voice note)\s+(?:omitid[oa]|ocultad[oa]|omitted)/i;
+  var RE_AUDIO_FILE = /(?:\bPTT-\d|\bAUDIO-\d{4}|[\w\-]\.(?:opus|m4a|mp3|aac|ogg|oga|wav|amr)(?:\s*\(|\s*>|\s*$))/i;
+  var RE_AUDIO_BRACKET = /^\s*[\[<]\s*(?:[aá]udio|audio|mensagem de voz|voice message|voice note)\s*[\]>]/i;
+  var RE_MIC_MARKER = /^\s*(?:\u{1F3A4}|\u{1F399})\uFE0F?\s*[:\-–]/u;
+  var RE_TRANSCRIPT_LINE = /^\s*(?:(?:\u{1F3A4}|\u{1F399})\uFE0F?\s*)?[\[\(]?\s*(?:(?:[aá]udio|audio|mensagem de voz|voice message)\s+)?(?:transcri[çc][ãa]o|transcripci[óo]n|transcription|transcrito|transcribed)\b[^\n:]{0,40}?(?::|[\]\)])/iu;
+  var RE_TRANSCRIPT_INLINE = /(?:transcri[çc][ãa]o|transcripci[óo]n|transcription)\b[^\n:]{0,40}:/i;
+
+  /* Classifica a mensagem e devolve o texto que pode entrar nas estatísticas:
+     áudio (transcrito ou não) devolve texto vazio. */
+  function classifyMessage(body){
+    var lines = body.split("\n");
+    var first = lines[0] || "";
+    var transcriptAt = -1;
+    for (var i = 0; i < lines.length; i++){
+      if (RE_TRANSCRIPT_LINE.test(lines[i])){ transcriptAt = i; break; }
+    }
+    var audioMarker = RE_AUDIO_OMITTED.test(first) || RE_AUDIO_FILE.test(first) ||
+      RE_AUDIO_BRACKET.test(first) || RE_MIC_MARKER.test(first);
+    if (transcriptAt === 0 || audioMarker) return {kind:"audio", text:""};
+    if (transcriptAt > 0){
+      var head = lines.slice(0, transcriptAt).join("\n").trim();
+      // mídia + transcrição anexa = áudio; texto digitado com transcrição
+      // colada embaixo = fica só o texto digitado, sem contar áudio
+      if (!head || RE_MEDIA.test(head)) return {kind:"audio", text:""};
+      return {kind:"text", text:head};
+    }
+    if (RE_MEDIA.test(first) && RE_TRANSCRIPT_INLINE.test(body)){
+      return {kind:"audio", text:""};
+    }
+    if (RE_MEDIA.test(body)) return {kind:"media", text:body};
+    if (RE_DELETED.test(body)) return {kind:"deleted", text:body};
+    return {kind:"text", text:body};
   }
 
   function computeStats(messages){
@@ -802,7 +842,7 @@
     function person(name){
       if (!people[name]){
         people[name] = {
-          name:name, count:0, words:0, textMsgs:0, media:0, deleted:0, laughs:0,
+          name:name, count:0, words:0, textMsgs:0, media:0, audios:0, deleted:0, laughs:0,
           questions:0, questionMarks:0, teAmo:0, emojis:0, emojiMap:{}, wordMap:{},
           starters:0, responseTimes:[], night:0,
           chars:0, links:0, runs:0, maxRun:0, longest:null,
@@ -847,12 +887,14 @@
       var monthKey = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0");
       monthCounts[monthKey] = (monthCounts[monthKey] || 0) + 1;
 
-      var text = msg.text;
-      var isMedia = RE_MEDIA.test(text);
-      var isDeleted = RE_DELETED.test(text);
+      var cls = classifyMessage(msg.text);
+      var text = cls.text; // transcrição de áudio não entra: texto vazio
+      var isMedia = cls.kind === "media" || cls.kind === "audio";
+      var isDeleted = cls.kind === "deleted";
+      if (cls.kind === "audio") p.audios++;
       if (isMedia){
         p.media++;
-        var mType = classifyMedia(text);
+        var mType = cls.kind === "audio" ? "Áudios" : classifyMedia(msg.text);
         p.mediaTypes[mType] = (p.mediaTypes[mType] || 0) + 1;
         mediaTypes[mType] = (mediaTypes[mType] || 0) + 1;
       }
@@ -984,6 +1026,7 @@
       totalEmojis: sortedPeople.reduce(function(s,p){ return s + p.emojis; }, 0),
       totalTeAmo: sortedPeople.reduce(function(s,p){ return s + p.teAmo; }, 0),
       totalMedia: sortedPeople.reduce(function(s,p){ return s + p.media; }, 0),
+      totalAudios: sortedPeople.reduce(function(s,p){ return s + p.audios; }, 0),
       bestDay:bestDay, longestSilence:longestSilence, bestStreak:bestStreak,
       heatmap:heatmap, responseAll:responseAll, mediaTypes:mediaTypes,
       affection:affectionTotals, totalWords:totalWords, totalChars:totalChars,
@@ -1133,10 +1176,14 @@
       return '<div class="split-seg" style="background:' + p.color + ';width:' + p.pct + '%" title="' + esc(p.name) + ': ' + fmt(p.count) + ' mensagens">' + label + '</div>';
     }).join("");
     $("personRows").innerHTML = people.map(function(p){
+      var audioMeta = stats.totalAudios > 0
+        ? ' · ' + fmt(p.audios) + (p.audios === 1 ? ' áudio' : ' áudios') +
+          ' (' + Math.round(p.audios / stats.totalAudios * 100) + '% dos áudios)'
+        : '';
       return '<div class="person-row"><span class="dot" style="background:' + p.color + '"></span>' +
         '<span class="name">' + esc(p.name) + '</span>' +
         '<span class="meta">' + fmt(p.count) + ' mensagens (' + p.pct.toFixed(1).replace(".", ",") + '%) · ' +
-        p.avgWords.toFixed(1).replace(".", ",") + ' palavras por mensagem</span></div>';
+        p.avgWords.toFixed(1).replace(".", ",") + ' palavras por mensagem' + audioMeta + '</span></div>';
     }).join("");
 
     renderSintonia(stats);
@@ -1317,7 +1364,7 @@
     }).join("");
     $("rankRows").innerHTML = people.map(function(p, i){
       var meta = fmt(p.count) + ' mensagens (' + p.pct.toFixed(1).replace(".", ",") + '%)' +
-        ' · ' + fmt(p.media) + ' mídia · ' + fmt(p.emojis) + ' emojis' +
+        ' · ' + fmt(p.media) + ' mídia' + (stats.totalAudios > 0 ? ' · ' + fmt(p.audios) + ' áudios' : '') + ' · ' + fmt(p.emojis) + ' emojis' +
         ' · puxou assunto ' + fmt(p.starters) + '×' +
         (p.medianResponse != null ? ' · responde em ' + fmtDuration(p.medianResponse) : '') +
         ' · ' + p.avgWords.toFixed(1).replace(".", ",") + ' palavras/msg';
@@ -1412,6 +1459,19 @@
         return t.key + " " + fmt(t.count);
       }).join(" · ") + ".";
     }
+    if (stats.totalAudios > 0){
+      var audioPeople = stats.people.filter(function(p){ return p.audios > 0; })
+        .slice().sort(function(x, y){ return y.audios - x.audios; });
+      var shown = audioPeople.slice(0, 5).map(function(p){
+        return p.name + " " + fmt(p.audios) +
+          " (" + Math.round(p.audios / stats.totalAudios * 100) + "%)";
+      }).join(" · ");
+      if (audioPeople.length > 5){
+        shown += " · e mais " + (audioPeople.length - 5) + " pessoas";
+      }
+      $("mediaTypesNote").textContent += " Áudios por pessoa: " + shown +
+        ". O texto transcrito dos áudios não entra nas estatísticas de palavras, carinho e emojis.";
+    }
   }
 
   function renderInsights(stats){
@@ -1481,6 +1541,10 @@
       {label:"Mensagens apagadas", va:a.deleted, vb:b.deleted, format:fmt},
       {label:"Madrugada (0h–5h)", va:a.night, vb:b.night, format:fmt}
     ];
+    if (stats.totalAudios > 0){
+      // logo depois da linha de mídia
+      metrics.splice(4, 0, {label:"Áudios enviados", va:a.audios, vb:b.audios, format:fmt});
+    }
     metrics.push({label:"Palavras por mensagem (média)", va:a.avgWords, vb:b.avgWords,
       format:function(v){ return v.toFixed(1).replace(".", ","); }});
     metrics.push({label:"Mensagens seguidas (média por vez)", va:a.avgRun, vb:b.avgRun,
@@ -1561,6 +1625,17 @@
     var fastPct = stats.responseAll.length
       ? Math.round(stats.responseAll.filter(function(t){ return t <= 60; }).length / stats.responseAll.length * 100)
       : null;
+    var audioLeader = null;
+    stats.people.forEach(function(p){
+      if (p.audios > 0 && (!audioLeader || p.audios > audioLeader.audios)) audioLeader = p;
+    });
+    var mediaTile = stats.totalAudios > 0
+      ? {label:"Áudios trocados", value:fmt(stats.totalAudios), accent:"#c8f169",
+         sub:(stats.people.length === 2 && b)
+           ? a.name + " " + fmt(a.audios) + " · " + b.name + " " + fmt(b.audios)
+           : "quem mais manda: " + audioLeader.name + " (" + fmt(audioLeader.audios) + ")"}
+      : {label:"Mídia trocada", value:fmt(stats.totalMedia), accent:"#c8f169",
+         sub:stats.totalLaughs > 0 ? fmt(stats.totalLaughs) + " risadas" : fmt(stats.totalEmojis) + " emojis"};
     return [
       {label:"“Te amo”", value:fmt(stats.totalTeAmo) + "×", accent:"#ff8fb8",
        sub:teAmoLeader ? "quem mais: " + teAmoLeader.name : "ainda não rolou"},
@@ -1572,8 +1647,7 @@
        sub:cardDate(stats.bestDay.date) + " · " + WEEKDAYS_SHORT[stats.bestDay.date.getDay()]},
       {label:"Quem puxa assunto", value:starter.name, accent:"#b79cff",
        sub:fmt(starter.starters) + " vezes"},
-      {label:"Mídia trocada", value:fmt(stats.totalMedia), accent:"#c8f169",
-       sub:stats.totalLaughs > 0 ? fmt(stats.totalLaughs) + " risadas" : fmt(stats.totalEmojis) + " emojis"}
+      mediaTile
     ];
   }
 
@@ -1675,6 +1749,14 @@
     }
     lines.push("“Te amo”: " + fmt(stats.totalTeAmo) + "× · Mídia: " + fmt(stats.totalMedia) +
       " · Emojis: " + fmt(stats.totalEmojis) + ".");
+    if (stats.totalAudios > 0){
+      var audioPeople = stats.people.filter(function(p){ return p.audios > 0; })
+        .slice().sort(function(x, y){ return y.audios - x.audios; });
+      lines.push("Áudios enviados: " + audioPeople.slice(0, 4).map(function(p){
+        return p.name + " " + fmt(p.audios);
+      }).join(" · ") +
+        (audioPeople.length > 4 ? " · e mais " + (audioPeople.length - 4) + " pessoas" : "") + ".");
+    }
     lines.push("Dia mais intenso: " + fmtDate(stats.bestDay.date) + " (" + fmt(stats.bestDay.count) + " mensagens).");
     lines.push("Pico de conversa às " + stats.peakHour + "h, principalmente de " + WEEKDAYS[stats.peakWeekday] + ".");
     return lines.join("\n");
@@ -2093,9 +2175,13 @@
       " (" + fmt(stats.spanDays) + " dias, " + fmt(stats.activeDays) + " com mensagens, média de " +
       fmt(stats.perDay) + " por dia).");
     p(fmt(stats.totalWords) + " palavras trocadas - " + fmt(stats.totalMedia) + " mídias - " +
+      (stats.totalAudios > 0 ? fmt(stats.totalAudios) + " áudios - " : "") +
       fmt(stats.totalEmojis) + " emojis - " + fmt(stats.totalTeAmo) + "x \"te amo\" - " +
       fmt(stats.totalDeleted) + " mensagens apagadas" +
       (stats.totalLinks ? " - " + fmt(stats.totalLinks) + " links" : "") + ".");
+    if (stats.totalAudios > 0){
+      small("O texto transcrito dos áudios não entra nas estatísticas de palavras, carinho e emojis.");
+    }
 
     h((stats.sintonia.isGroup ? "Sintonia do grupo: " : "Índice de sintonia: ") +
       stats.sintonia.score + "/100 - " + stats.sintonia.title);
@@ -2107,17 +2193,20 @@
     stats.people.forEach(function(person){
       p(person.name + ": " + fmt(person.count) + " mensagens (" + person.pct.toFixed(1).replace(".", ",") +
         "%) - " + person.avgWords.toFixed(1).replace(".", ",") + " palavras/msg - " + fmt(person.media) +
-        " mídias - " + fmt(person.emojis) + " emojis - puxou assunto " + fmt(person.starters) + "x" +
+        " mídias - " + (stats.totalAudios > 0 ? fmt(person.audios) + " áudios - " : "") +
+        fmt(person.emojis) + " emojis - puxou assunto " + fmt(person.starters) + "x" +
         (person.medianResponse != null ? " - responde em " + fmtDuration(person.medianResponse) : "") + ".");
     });
 
     if (b){
       h("Cara a cara: " + a.name + " x " + b.name);
-      [["Mensagens", a.count, b.count], ["Puxou assunto", a.starters, b.starters],
+      var cmpRows = [["Mensagens", a.count, b.count], ["Puxou assunto", a.starters, b.starters],
        ["\"Te amo\"", a.teAmo, b.teAmo], ["Mídia enviada", a.media, b.media],
        ["Emojis", a.emojis, b.emojis], ["Perguntas", a.questions, b.questions],
        ["Risadas", a.laughs, b.laughs], ["Apagadas", a.deleted, b.deleted],
-       ["Madrugada (0h-5h)", a.night, b.night]].forEach(function(row){
+       ["Madrugada (0h-5h)", a.night, b.night]];
+      if (stats.totalAudios > 0) cmpRows.splice(4, 0, ["Áudios enviados", a.audios, b.audios]);
+      cmpRows.forEach(function(row){
         p(row[0] + ": " + a.name + " " + fmt(row[1]) + " x " + fmt(row[2]) + " " + b.name);
       });
     }
@@ -2282,6 +2371,18 @@
       "rsrsrs só você mesmo", "já te mando", "pode deixar amor",
       "almocei agora", "impossível te amar mais", "tá na sala eu acho", "hoje tem abraço sim 🥰"
     ];
+    var lunaAudio = [
+      "amor, tô chegando já, te amo, saudade de você",
+      "vida, compra o pão pra mim na volta? te amo",
+      "oi amor, saí do trabalho agora, já tô a caminho",
+      "te amo, me espera pra gente jantar junto hoje"
+    ];
+    var rafaAudio = [
+      "amor, já tô saindo daqui, te amo",
+      "vida, comprei o que você pediu, saudade",
+      "oi vida, o trânsito tá parado, mas já chego, te amo",
+      "te amo amor, me liga quando sair daí"
+    ];
     var lines = [];
     var day = new Date(2026, 5, 1); // 01/06/2026 (fictício)
     function stamp(d){
@@ -2308,8 +2409,14 @@
             var name = turnLuna ? "Luna" : "Rafa";
             var roll = rnd();
             var body;
-            if (roll < 0.07) body = "<Mídia oculta>";
-            else if (roll < 0.085) body = "Mensagem apagada";
+            if (roll < 0.06) body = "<Mídia oculta>";
+            else if (roll < 0.115){
+              // áudio com transcrição, do jeito que o WhatsApp exporta
+              body = (rnd() < 0.35
+                ? "PTT-20260601-WA0001.opus (arquivo anexado)"
+                : "áudio omitido") + "\nTranscrição: " + pick(turnLuna ? lunaAudio : rafaAudio);
+            }
+            else if (roll < 0.13) body = "Mensagem apagada";
             else body = pick(turnLuna ? luna : rafa);
             lines.push(stamp(t) + " - " + name + ": " + body);
             t = new Date(t.getTime() + (rnd() < 0.7 ? 0 : 60000) + Math.floor(rnd() * 40000));
@@ -2338,6 +2445,12 @@
       "vocês são demais ❤️", "alguém tem o contato dele?", "já mandei no grupo", "boa ideia",
       "kkkk para com isso", "feliz aniversário!! 🎉", "obrigada gente 🥰", "vida boa essa",
       "quem topa um churrasco?", "eu topo demais", "manda localização", "já tô saindo"
+    ];
+    var audioPhrases = [
+      "gente, tô chegando aí já, me esperem",
+      "amor de vocês, saudade demais, domingo eu vou",
+      "pessoal, comprei as coisas do churrasco, te amo família",
+      "oi gente, saí agora de casa, já tô a caminho"
     ];
     function pickMember(){
       var r = rnd(), acc = 0;
@@ -2371,7 +2484,11 @@
           var burst = 1 + Math.floor(rnd() * 3);
           for (var bb = 0; bb < burst; bb++){
             var roll = rnd();
-            var body = roll < 0.06 ? "<Mídia oculta>" : (roll < 0.075 ? "Mensagem apagada" : pick(phrases));
+            var body;
+            if (roll < 0.05) body = "<Mídia oculta>";
+            else if (roll < 0.09) body = "áudio omitido\nTranscrição: " + pick(audioPhrases);
+            else if (roll < 0.105) body = "Mensagem apagada";
+            else body = pick(phrases);
             lines.push(stamp(t) + " - " + name + ": " + body);
             t = new Date(t.getTime() + Math.floor(rnd() * 90000));
           }
