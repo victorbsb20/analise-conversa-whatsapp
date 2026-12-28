@@ -350,10 +350,32 @@
   .hm-legend .grad{width:130px;height:10px;border-radius:999px;background:linear-gradient(90deg,var(--card2),#1fbf63)}
 
   .aff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:11px}
-  .aff-cell{background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:15px 8px;text-align:center}
+  .aff-cell{background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:15px 8px;text-align:center;width:100%;font:inherit;color:inherit}
+  button.aff-cell:not(:disabled){cursor:pointer}
+  button.aff-cell:not(:disabled):hover,button.aff-cell[aria-expanded="true"]{border-color:var(--green)}
+  button.aff-cell:disabled{cursor:default;opacity:.75}
   .aff-cell .v{font-family:"Bricolage Grotesque",sans-serif;font-size:1.45rem;font-weight:800;line-height:1.1}
   .aff-cell .l{font-weight:700;font-size:.86rem;margin-top:2px}
   .aff-cell .who{color:var(--muted);font-size:.78rem;font-weight:600;margin-top:3px;word-break:break-word}
+  .aff-cell .tap{color:var(--green);font-size:.74rem;font-weight:800;margin-top:6px}
+  button.stat{text-align:left;font:inherit;width:100%}
+  button.stat:not(:disabled){cursor:pointer}
+  button.stat:disabled{cursor:default}
+  .stat .hint{font-weight:800;font-size:.78rem;margin-top:7px;text-decoration:underline;text-underline-offset:3px}
+  .occ-panel{display:none;margin-top:16px;background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:16px}
+  .occ-panel.show{display:block}
+  .occ-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .occ-head h4{font-family:"Bricolage Grotesque",sans-serif;font-size:1.08rem;margin:0;line-height:1.2}
+  .occ-head p{color:var(--muted);font-size:.84rem;font-weight:600;margin:4px 0 0}
+  .occ-close,.occ-more{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 15px;font-weight:800;font-size:.86rem;min-height:38px}
+  .occ-close:hover,.occ-more:hover{border-color:var(--green)}
+  .occ-list{display:grid;gap:9px;margin-top:14px}
+  .occ-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px}
+  .occ-meta{color:var(--muted);font-size:.8rem;font-weight:800}
+  .occ-snip{margin-top:3px;font-size:.94rem;word-break:break-word;white-space:pre-wrap}
+  .occ-snip mark{background:var(--lime);color:#0b2e25;border-radius:4px;padding:0 3px;font-weight:800}
+  .occ-more{margin-top:12px}
+  .occ-empty{color:var(--muted);font-weight:600;margin-top:12px}
   .dist{display:grid;gap:10px}
   .dist-row{display:grid;grid-template-columns:96px 1fr 52px;gap:10px;align-items:center;font-size:.9rem}
   .dist-row .d-name{font-weight:700}
@@ -381,7 +403,7 @@
 
   footer{margin-top:56px; text-align:center; color:var(--muted); font-size:.9rem}
   @media print{
-    .hero .drop,.wrapped-actions,.format-toggle,#againBtn,footer{display:none!important}
+    .hero .drop,.wrapped-actions,.format-toggle,#againBtn,footer,.occ-panel,.aff-cell .tap,.stat .hint{display:none!important}
     body{background:#fff}
     .panel,.stat,.chart-box,.insight,.record{box-shadow:none}
   }
@@ -565,8 +587,9 @@
     <div class="grid-2">
       <div class="panel">
         <h2>Carinho em palavras</h2>
-        <p class="desc" style="color:var(--muted);margin:0 0 16px;font-size:.95rem">Quantas vezes cada uma apareceu na conversa.</p>
+        <p class="desc" style="color:var(--muted);margin:0 0 16px;font-size:.95rem">Quantas vezes cada uma apareceu no texto digitado. Toque num número pra ver onde foi — transcrição de áudio, nome de arquivo e link não entram na conta.</p>
         <div class="aff-grid" id="affectionGrid"></div>
+        <div class="occ-panel" id="occPanel"></div>
       </div>
       <div class="panel">
         <h2>Como vocês respondem</h2>
@@ -728,6 +751,12 @@
   /* ================= WhatsApp parser ================= */
   var RE_IOS = /^\[(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp]\.?[Mm]\.?)?\]\s?(.*)$/;
   var RE_ANDROID = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp]\.?[Mm]\.?)?\s+-\s+(.*)$/;
+  /* Mensagem de sistema não tem remetente, mas algumas têm ": " dentro do
+     texto (ex.: mudou o assunto para "amor: vida") e o pedaço antes dos
+     dois-pontos viraria um "remetente" falso, com o resto entrando nas
+     estatísticas. Se o candidato a remetente contém a frase de sistema,
+     a linha inteira é sistema. */
+  var RE_SYSTEM_SENDER = /(mudou|alterou|trocou) (o|a) (assunto|descricao|icone|foto|nome)|criou (o|este) grupo|adicionou|removeu|saiu do grupo|entrou (no|para o) grupo|entrou usando|fixou uma mensagem|desafixou|mensagens temporarias|criptografia de ponta a ponta|codigo de seguranca|mudou de numero|alterou as configuracoes|somente administradores|foi adicionad|foi removid|changed the (subject|group)|created (the|this) group|left the group|pinned a message|security code|end-to-end encrypted|disappearing messages/;
 
   function parseChat(text){
     var lines = text.replace(/\r\n?/g, "\n").split("\n");
@@ -764,6 +793,7 @@
       var sender = rest.slice(0, colon).trim();
       var body = rest.slice(colon + 2);
       if (!sender || sender.length > 80) return;
+      if (RE_SYSTEM_SENDER.test(stripAccents(sender.toLowerCase()))) return; // system message
       if (item.continuation) body += item.continuation;
       var date = new Date(year, month - 1, day, hour, minute, secondOfMin);
       if (isNaN(date.getTime())) return;
@@ -774,41 +804,45 @@
   }
 
   /* ================= Stats ================= */
-  var RE_MEDIA = /(<m[ií]dia oculta>|<media omitted>|m[ií]dia oculta|imagem omitida|image omitted|v[ií]deo omitido|video omitted|[aá]udio omitido|audio omitted|figurinha omitida|sticker omitted|gif omitido|documento omitido|document omitted|arquivo anexado|file attached|imagem ocultada|v[ií]deo ocultado|[aá]udio ocultado|figurinha ocultada|<anexo:|\b(?:IMG|VID|PTT|AUD|DOC|STK)-\d{8}-WA\d+)/i;
-  var RE_DELETED = /(mensagem apagada|voc[êe] apagou esta mensagem|esta mensagem foi apagada|this message was deleted|you deleted this message)/i;
   var RE_EMOJI = /\p{Extended_Pictographic}(?:\uFE0F)?(?:[\u{1F3FB}-\u{1F3FF}])?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F)?(?:[\u{1F3FB}-\u{1F3FF}])?)*/gu;
 
-  /* Contagem por palavra inteira: o texto vira uma lista de palavras
-     (minúsculas, sem acento) e só conta palavra/expressão completa,
-     nunca pedaço de outra palavra. É o que evita "te amo" casar com
-     "atenção" + "informamos", "representamos", "tamos" ou "festejo",
-     "vida" casar dentro de "dúvida" e "amor" dentro de "namoro".
+  /* Contagem por palavra inteira, com a posição de cada ocorrência no
+     texto original: o número exibido é o tamanho da lista de ocorrências,
+     então tocar no número mostra exatamente o que foi contado (data, quem
+     disse e o trecho com o termo destacado).
+     Só conta palavra/expressão completa, nunca pedaço de outra palavra —
+     é o que evita "te amo" casar com "atenção" + "informamos",
+     "representamos", "tamos" ou "festejo", "vida" dentro de "dúvida" e
+     "amor" dentro de "namoro". Link, e-mail, @menção, #hashtag e nome de
+     arquivo são apagados antes de contar (um link ".../te-amo" ou um
+     arquivo "te-amo.pdf" não é ninguém dizendo "te amo"), e as duas
+     palavras de uma expressão não podem estar separadas por fim de frase
+     ou número ("ele te. Amo…" e "amo 2 vc" não contam).
      Escolhas: "saudade" e "saudades" contam as duas (variação da mesma
      palavra); "amor" e "vida" só no singular exato. */
-  function wordTokens(text){
-    return stripAccents(text.toLowerCase()).match(/[a-z]+(?:-[a-z]+)*/g) || [];
-  }
-  function flatTokens(tokens){
-    var out = [];
-    tokens.forEach(function(t){
-      t.split("-").forEach(function(part){ out.push(part); });
+  var RE_MASK_NON_TYPED = /\bhttps?:\/\/\S+|\bwww\.\S+|\b[^\s@]+@[^\s@]+\.[^\s@]+|[@#][A-Za-zÀ-ÖØ-öø-ÿ0-9_]+|\S+\.(?:pdf|docx?|xlsx?|pptx?|jpg|jpeg|png|gif|webp|heic|mp4|mov|mkv|webm|opus|m4a|mp3|aac|ogg|oga|wav|amr|zip|rar|txt|vcf)\b|\b[\w-]+\.(?:com\.br|com|net|org|io|me|br)\b/gi;
+  function maskNonTyped(text){
+    return text.replace(RE_MASK_NON_TYPED, function(m){
+      return m.replace(/[^\n]/g, " ");
     });
-    return out;
+  }
+  function tokenizeWithPos(text){
+    var masked = maskNonTyped(text);
+    var re = /[A-Za-zÀ-ÖØ-öø-ÿ]+/g;
+    var tokens = [], m;
+    while ((m = re.exec(masked)) !== null){
+      tokens.push({
+        norm: stripAccents(m[0].toLowerCase()),
+        start: m.index,
+        end: m.index + m[0].length
+      });
+    }
+    return tokens;
+  }
+  function gapOk(text, a, b){
+    return !/[.!?…0-9]/.test(text.slice(a.end, b.start));
   }
   function isAmo(t){ return /^amo+$/.test(t); } // amo, amoo, amooo…
-  /* "te amo", "amo você/voce/vc", "amo-te" e o grudado "teamo" (palavra
-     inteira) contam; cada declaração conta uma vez só, então
-     "te amo você" é 1, não 2. */
-  function countTeAmo(tokens){
-    var n = 0;
-    for (var i = 0; i < tokens.length; i++){
-      var t = tokens[i], next = tokens[i + 1];
-      if (/^teamo+$/.test(t) || /^te-amo+$/.test(t) || /^amo+-te$/.test(t)){ n++; continue; }
-      if (t === "te" && next && isAmo(next)){ n++; i++; continue; }
-      if (isAmo(t) && (next === "voce" || next === "vc")){ n++; i++; continue; }
-    }
-    return n;
-  }
   var AFFECTION_DEFS = [
     {key:"amor", label:"amor", words:["amor"]},
     {key:"vida", label:"vida", words:["vida"]},
@@ -816,22 +850,67 @@
     {key:"bomDia", label:"bom dia", phrase:["bom", "dia"]},
     {key:"boaNoite", label:"boa noite", phrase:["boa", "noite"]}
   ];
-  function countAffection(flat, def){
-    var n = 0, i;
-    if (def.words){
-      for (i = 0; i < flat.length; i++) if (def.words.indexOf(flat[i]) >= 0) n++;
-    } else {
-      for (i = 0; i + 1 < flat.length; i++){
-        if (flat[i] === def.phrase[0] && flat[i + 1] === def.phrase[1]){ n++; i++; }
+  var OCC_LABELS = {teAmo:"te amo", amor:"amor", vida:"vida",
+    saudade:"saudade", bomDia:"bom dia", boaNoite:"boa noite"};
+  /* "te amo", "amo você/voce/vc", "amo-te" e o grudado "teamo" (palavra
+     inteira) contam; cada declaração conta uma vez só, então
+     "te amo você" é 1, não 2. */
+  function findOccurrences(text){
+    var occ = {teAmo:[], amor:[], vida:[], saudade:[], bomDia:[], boaNoite:[]};
+    if (!text) return occ;
+    var tokens = tokenizeWithPos(text);
+    var i, t, next;
+    for (i = 0; i < tokens.length; i++){
+      t = tokens[i]; next = tokens[i + 1];
+      if (/^teamo+$/.test(t.norm)){
+        occ.teAmo.push({start:t.start, end:t.end});
+      } else if (t.norm === "te" && next && isAmo(next.norm) && gapOk(text, t, next)){
+        occ.teAmo.push({start:t.start, end:next.end}); i++;
+      } else if (isAmo(t.norm) && next && (next.norm === "voce" || next.norm === "vc") && gapOk(text, t, next)){
+        occ.teAmo.push({start:t.start, end:next.end}); i++;
+      } else if (isAmo(t.norm) && next && next.norm === "te" &&
+                 /^\s*-\s*$/.test(text.slice(t.end, next.start))){
+        occ.teAmo.push({start:t.start, end:next.end}); i++;
       }
     }
-    return n;
+    AFFECTION_DEFS.forEach(function(def){
+      for (var j = 0; j < tokens.length; j++){
+        var tok = tokens[j], nxt = tokens[j + 1];
+        if (def.words){
+          if (def.words.indexOf(tok.norm) >= 0) occ[def.key].push({start:tok.start, end:tok.end});
+        } else if (tok.norm === def.phrase[0] && nxt && nxt.norm === def.phrase[1] &&
+                   gapOk(text, tok, nxt)){
+          occ[def.key].push({start:tok.start, end:nxt.end}); j++;
+        }
+      }
+    });
+    return occ;
+  }
+  /* Trecho curto em volta da ocorrência, pra lista de conferência.
+     Guarda só o trecho (não a mensagem inteira). */
+  function makeSnippet(text, start, end){
+    var CTX = 70;
+    var from = Math.max(0, start - CTX);
+    var to = Math.min(text.length, end + CTX);
+    var before = text.slice(from, start);
+    var after = text.slice(end, to);
+    if (from > 0){
+      var sp = before.indexOf(" ");
+      if (sp >= 0 && sp < before.length - 1) before = before.slice(sp + 1);
+      before = "…" + before;
+    }
+    if (to < text.length){
+      var sp2 = after.lastIndexOf(" ");
+      if (sp2 > 0) after = after.slice(0, sp2);
+      after = after + "…";
+    }
+    return {before:before, match:text.slice(start, end), after:after};
   }
   /* Risada só quando é a palavra inteira: kkkk, rsrs, haha, hehe,
      huehue, kakaka. Pedaço dentro de outra palavra não conta. */
   var RE_LAUGH_TOKEN = /^(?:k{3,}|(?:rs){2,}|rs{2,}|(?:ha){2,}|(?:he){2,}|(?:hue){2,}|(?:ka){3,})$/;
-  function hasLaugh(flat){
-    for (var i = 0; i < flat.length; i++) if (RE_LAUGH_TOKEN.test(flat[i])) return true;
+  function hasLaugh(tokens){
+    for (var i = 0; i < tokens.length; i++) if (RE_LAUGH_TOKEN.test(tokens[i].norm)) return true;
     return false;
   }
   function classifyMedia(text){
@@ -849,39 +928,88 @@
      de todas as estatísticas de texto (palavras, "te amo", carinho, emojis,
      risadas, perguntas, links). O que entra na conta é quantos áudios cada
      pessoa mandou. Só tratamos como áudio com marcador claro, pra não
-     descartar texto digitado de verdade. */
-  var RE_AUDIO_OMITTED = /(?:[aá]udio|audio|mensagem de voz|voice message|voice note)\s+(?:omitid[oa]|ocultad[oa]|omitted)/i;
-  var RE_AUDIO_FILE = /(?:\bPTT-\d|\bAUDIO-\d{4}|[\w\-]\.(?:opus|m4a|mp3|aac|ogg|oga|wav|amr)(?:\s*\(|\s*>|\s*$))/i;
-  var RE_AUDIO_BRACKET = /^\s*[\[<]\s*(?:[aá]udio|audio|mensagem de voz|voice message|voice note)\s*[\]>]/i;
-  var RE_MIC_MARKER = /^\s*(?:\u{1F3A4}|\u{1F399})\uFE0F?\s*[:\-–]/u;
-  var RE_TRANSCRIPT_LINE = /^\s*(?:(?:\u{1F3A4}|\u{1F399})\uFE0F?\s*)?[\[\(]?\s*(?:(?:[aá]udio|audio|mensagem de voz|voice message)\s+)?(?:transcri[çc][ãa]o|transcripci[óo]n|transcription|transcrito|transcribed)\b[^\n:]{0,40}?(?::|[\]\)])/iu;
-  var RE_TRANSCRIPT_INLINE = /(?:transcri[çc][ãa]o|transcripci[óo]n|transcription)\b[^\n:]{0,40}:/i;
+     descartar texto digitado de verdade. Os formatos cobertos: "áudio
+     omitido/oculto", arquivo .opus/PTT/AUDIO-…, "[áudio]", "🎤:", linha só
+     "Áudio (0:32)" seguida da transcrição, e o rótulo de transcrição em
+     várias grafias ("Transcrição:", "[Transcrição]", "*Transcrição:*",
+     "Transcrição automática", "Áudio transcrito:", "Mensagem de voz
+     transcrita:", "Transcription:", com ou sem o rótulo na mesma linha do
+     marcador de mídia). */
+  var RE_AUDIO_OMITTED = /(?:[aá]udio|audio|mensagem de voz|voice message|voice note|nota de voz|mensaje de voz)\s+(?:omitid[oa]|ocult[oa]|omitted)/i;
+  var RE_AUDIO_FILE = /(?:\bPTT-\d|\bAUDIO-\d{4}|\bAUD-\d{8}-WA|[\w\-]\.(?:opus|m4a|mp3|aac|ogg|oga|wav|amr)(?:\s*\(|\s*>|\s*$))/i;
+  var RE_AUDIO_BRACKET = /^\s*[\[<]\s*(?:[aá]udio|audio|mensagem de voz|voice message|voice note)\b[^\]>]*[\]>]/i;
+  var RE_MIC_MARKER = /^\s*(?:\u{1F3A4}|\u{1F399}\uFE0F?)\s*(?:[:\-–(]|\d+:\d{2}|transcri|$)/iu;
+  var RE_AUDIO_ONLY_LINE = /^\s*(?:[aá]udio|audio|mensagem de voz|voice message|voice note|nota de voz)\s*(?:\(\s*\d+:\d{2}\s*\))?\s*[:\-–]?\s*$/i;
+  var RE_AUDIO_DURATION_COLON = /^\s*(?:[aá]udio|audio|mensagem de voz|voice message|voice note)\s*\(\s*\d+:\d{2}\s*\)\s*[:\-–]/i;
+  var RE_TRANSCRIPT_LINE = /^\s*[*_~>»\-–—•·\s]*(?:(?:\u{1F3A4}|\u{1F399}\uFE0F?)\s*)?[\[\(]?\s*(?:(?:[aá]udio|audio|mensagem de voz|voice message|voice note)\s+)?(?:transcri[çc][ãa]o|transcripci[óo]n|transcription|transcrit[oa]s?|transcribed|texto do [aá]udio)\b[^\n:]{0,40}?(?::|[\]\)])/iu;
+  var RE_TRANSCRIPT_HEADER_ONLY = /^\s*[*_~>»\-–—•·\s]*(?:(?:\u{1F3A4}|\u{1F399}\uFE0F?)\s*)?(?:transcri[çc][ãa]o|transcripci[óo]n|transcription)(\s+(autom[áa]tica|do [aá]udio|de [aá]udio|autom[áa]tica do [aá]udio|del audio|of (the )?audio))?\s*[*_~]?\s*$/iu;
+  var RE_TRANSCRIPT_INLINE = /(?:transcri[çc][ãa]o|transcripci[óo]n|transcription|transcrit[oa])\b[^\n:]{0,40}:/i;
+
+  /* Linha que é só o marcador da mídia (nome de arquivo, "imagem omitida",
+     "<anexo: …>", visualização única…). O marcador sai do texto contável;
+     o que sobra numa mensagem de mídia é a legenda digitada, que conta
+     como texto — e aparece na lista de conferência se tiver "te amo". */
+  var RE_MEDIA_LINE = /^\s*<?\s*(?:m[ií]dia oculta|media omitted|imagem omitida|image omitted|v[ií]deo omitido|video omitted|[aá]udio omitido|audio omitted|figurinha omitida|sticker omitted|gif omitido|documento omitido|document omitted|imagem ocultada|v[ií]deo ocultado|[aá]udio ocultado|figurinha ocultada|arquivo anexado|file attached|(?:foto|v[ií]deo|video|[aá]udio|audio|imagem) de visualiza[çc][ãa]o [úu]nica|view once (?:photo|video|audio))\s*\.?\s*>?\s*$/i;
+  var RE_ATTACH_LINE = /^\s*<(?:anexo|attached|adjunto):[^>]*>\s*$/i;
+  var RE_ATTACHED_FILE_LINE = /^.+\((?:arquivo anexado|file attached|archivo adjunto)\)\s*$/i;
+  var RE_BARE_FILE_LINE = /^\S+\.(?:jpg|jpeg|png|gif|webp|heic|mp4|mov|mkv|webm|pdf|docx?|xlsx?|pptx?|zip|vcf|opus|m4a|mp3|aac|ogg|oga|wav|amr)\s*$/i;
+  var RE_DELETED_LINE = /^\s*<?\s*(?:mensagem apagada|voc[êe] apagou esta mensagem|esta mensagem foi apagada|this message was deleted|you deleted this message)\s*\.?\s*>?\s*$/i;
+  var RE_EDITED_LINE = /^\s*<?\s*(?:mensagem editada|edited message|esta mensagem foi editada)\s*\.?\s*>?\s*$/i;
+  var RE_EDITED_SUFFIX = /\s*<\s*(?:mensagem editada|edited message)\s*>\s*$/i;
+  var RE_LOCATION_LINE = /^\s*(?:\u{1F4CD}\s*)?(?:localiza[çc][ãa]o(?: ao vivo| compartilhada)?|location|live location)\s*[:\-–]/iu;
+  var RE_CONTACT_LINE = /^\s*(?:contato|contact|cart[ãa]o de contato)\s*:/i;
+
+  function isMediaLine(line){
+    return RE_MEDIA_LINE.test(line) || RE_ATTACH_LINE.test(line) ||
+      RE_ATTACHED_FILE_LINE.test(line) || RE_BARE_FILE_LINE.test(line);
+  }
+  function cleanTypedLines(lines){
+    return lines.filter(function(l){
+      return !isMediaLine(l) && !RE_DELETED_LINE.test(l) && !RE_EDITED_LINE.test(l);
+    }).join("\n").replace(RE_EDITED_SUFFIX, "").trim();
+  }
 
   /* Classifica a mensagem e devolve o texto que pode entrar nas estatísticas:
-     áudio (transcrito ou não) devolve texto vazio. */
+     áudio (transcrito ou não), apagada, localização e contato devolvem texto
+     vazio; mídia devolve só a legenda digitada (sem o nome do arquivo). */
   function classifyMessage(body){
     var lines = body.split("\n");
     var first = lines[0] || "";
     var transcriptAt = -1;
     for (var i = 0; i < lines.length; i++){
-      if (RE_TRANSCRIPT_LINE.test(lines[i])){ transcriptAt = i; break; }
+      if (RE_TRANSCRIPT_LINE.test(lines[i]) || RE_TRANSCRIPT_HEADER_ONLY.test(lines[i])){
+        transcriptAt = i; break;
+      }
     }
     var audioMarker = RE_AUDIO_OMITTED.test(first) || RE_AUDIO_FILE.test(first) ||
-      RE_AUDIO_BRACKET.test(first) || RE_MIC_MARKER.test(first);
+      RE_AUDIO_BRACKET.test(first) || RE_MIC_MARKER.test(first) ||
+      RE_AUDIO_ONLY_LINE.test(first) || RE_AUDIO_DURATION_COLON.test(first);
     if (transcriptAt === 0 || audioMarker) return {kind:"audio", text:""};
     if (transcriptAt > 0){
-      var head = lines.slice(0, transcriptAt).join("\n").trim();
-      // mídia + transcrição anexa = áudio; texto digitado com transcrição
-      // colada embaixo = fica só o texto digitado, sem contar áudio
-      if (!head || RE_MEDIA.test(head)) return {kind:"audio", text:""};
-      return {kind:"text", text:head};
+      var headLines = lines.slice(0, transcriptAt);
+      var head = cleanTypedLines(headLines);
+      // só marcador de mídia + transcrição = áudio; texto digitado (ou
+      // legenda) com transcrição colada embaixo = fica só o digitado,
+      // sem contar áudio
+      if (!head) return {kind:"audio", text:""};
+      var headIsMedia = headLines.some(isMediaLine);
+      return {kind: headIsMedia ? "media" : "text", text:head};
     }
-    if (RE_MEDIA.test(first) && RE_TRANSCRIPT_INLINE.test(body)){
+    if (lines.some(isMediaLine) && RE_TRANSCRIPT_INLINE.test(body)){
       return {kind:"audio", text:""};
     }
-    if (RE_MEDIA.test(body)) return {kind:"media", text:body};
-    if (RE_DELETED.test(body)) return {kind:"deleted", text:body};
-    return {kind:"text", text:body};
+    if (lines.some(isMediaLine)){
+      return {kind:"media", text:cleanTypedLines(lines)};
+    }
+    if (lines.some(function(l){ return RE_DELETED_LINE.test(l); })){
+      var restDeleted = cleanTypedLines(lines);
+      if (!restDeleted) return {kind:"deleted", text:""};
+      return {kind:"text", text:restDeleted};
+    }
+    if (RE_LOCATION_LINE.test(first) || RE_CONTACT_LINE.test(first)){
+      return {kind:"other", text:""};
+    }
+    return {kind:"text", text:cleanTypedLines(lines)};
   }
 
   function computeStats(messages){
@@ -913,6 +1041,8 @@
     var responseAll = [];
     var mediaTypes = {};
     var affectionTotals = {amor:0, vida:0, saudade:0, bomDia:0, boaNoite:0};
+    // lista de conferência: cada número de carinho é o tamanho da sua lista
+    var occurrences = {teAmo:[], amor:[], vida:[], saudade:[], bomDia:[], boaNoite:[]};
     var totalWords = 0, totalChars = 0;
     var longestMsg = null;
     var runSender = null, runLen = 0;
@@ -948,16 +1078,22 @@
       }
       if (isDeleted) p.deleted++;
       p.links += (text.match(/https?:\/\/|www\./gi) || []).length;
-      var msgTokens = wordTokens(text);
-      var msgFlat = flatTokens(msgTokens);
+      var occ = findOccurrences(text);
+      p.teAmo += occ.teAmo.length;
       AFFECTION_DEFS.forEach(function(def){
-        var hits = countAffection(msgFlat, def);
+        var hits = occ[def.key].length;
         if (hits){ p.affection[def.key] += hits; affectionTotals[def.key] += hits; }
       });
-      if (hasLaugh(msgFlat)) p.laughs++;
+      Object.keys(occ).forEach(function(key){
+        occ[key].forEach(function(o){
+          var snip = makeSnippet(text, o.start, o.end);
+          occurrences[key].push({date:d, sender:msg.sender,
+            before:snip.before, match:snip.match, after:snip.after});
+        });
+      });
+      if (text && hasLaugh(tokenizeWithPos(text))) p.laughs++;
       var qm = (text.match(/\?/g) || []).length;
       if (qm > 0){ p.questions++; p.questionMarks += qm; }
-      p.teAmo += countTeAmo(msgTokens);
 
       var emojis = text.match(RE_EMOJI) || [];
       // digits/#/* can match Extended_Pictographic in some engines; keep only real pictographs
@@ -969,11 +1105,12 @@
         allEmojis[key] = (allEmojis[key] || 0) + 1;
       });
 
-      if (!isMedia && !isDeleted){
+      if (text && !isDeleted){
+        // texto digitado ou legenda de mídia; link/nome de arquivo fora
         p.textMsgs++;
-        var tokens = stripAccents(text.toLowerCase()).match(/[a-zà-ÿ']{2,}/g) || [];
-        // tokens already accent-stripped; count real words
-        var realWords = (text.match(/\S+/g) || []).length;
+        var maskedText = maskNonTyped(text);
+        var tokens = stripAccents(maskedText.toLowerCase()).match(/[a-zà-ÿ']{2,}/g) || [];
+        var realWords = (maskedText.match(/\S+/g) || []).length;
         p.words += realWords;
         totalWords += realWords;
         p.chars += text.length;
@@ -1078,7 +1215,8 @@
       totalAudios: sortedPeople.reduce(function(s,p){ return s + p.audios; }, 0),
       bestDay:bestDay, longestSilence:longestSilence, bestStreak:bestStreak,
       heatmap:heatmap, responseAll:responseAll, mediaTypes:mediaTypes,
-      affection:affectionTotals, totalWords:totalWords, totalChars:totalChars,
+      affection:affectionTotals, occurrences:occurrences,
+      totalWords:totalWords, totalChars:totalChars,
       longestMsg:longestMsg, maxBurst:maxBurst, currentStreak:currentStreak,
       firstSender:messages[0].sender, lastSender:messages[messages.length - 1].sender,
       totalLinks: sortedPeople.reduce(function(s2,p2){ return s2 + p2.links; }, 0),
@@ -1217,7 +1355,12 @@
       '<div class="stat hero-stat"><div class="v count-up" data-value="' + stats.total + '" data-suffix="">' + fmt(stats.total) + '</div><div class="l">mensagens no total</div></div>' +
       '<div class="stat"><div class="v count-up" data-value="' + stats.spanDays + '" data-suffix=" dias">' + fmt(stats.spanDays) + ' dias</div><div class="l">de conversa (' + fmt(stats.activeDays) + ' dias com mensagens)</div></div>' +
       '<div class="stat"><div class="v count-up" data-value="' + Math.round(stats.perDay) + '" data-suffix="/dia">' + fmt(stats.perDay) + '/dia</div><div class="l">média de mensagens por dia</div></div>' +
-      '<div class="stat lime-stat"><div class="v count-up" data-value="' + stats.totalTeAmo + '" data-suffix="×">' + fmt(stats.totalTeAmo) + '×</div><div class="l">“te amo” dito na conversa</div></div>';
+      '<button type="button" class="stat lime-stat" data-occ="teAmo" aria-expanded="false"' +
+        (stats.totalTeAmo ? '' : ' disabled') + '>' +
+        '<div class="v count-up" data-value="' + stats.totalTeAmo + '" data-suffix="×">' + fmt(stats.totalTeAmo) + '×</div>' +
+        '<div class="l">“te amo” no texto digitado</div>' +
+        (stats.totalTeAmo ? '<div class="hint">tocar pra conferir onde foi</div>' : '') +
+      '</button>';
 
     // split
     $("splitBar").innerHTML = people.map(function(p){
@@ -1235,6 +1378,9 @@
         p.avgWords.toFixed(1).replace(".", ",") + ' palavras por mensagem' + audioMeta + '</span></div>';
     }).join("");
 
+    occState = {key:null, shown:30};
+    $("occPanel").className = "occ-panel";
+    $("occPanel").innerHTML = "";
     renderSintonia(stats);
     renderGroup(stats);
     renderInsights(stats);
@@ -1450,6 +1596,8 @@
       : "Cada quadradinho é uma hora da semana.";
   }
 
+  var occState = {key:null, shown:30};
+
   function renderAffection(stats){
     var people = stats.people;
     function leader(get){
@@ -1460,16 +1608,83 @@
       });
       return best;
     }
-    var items = [{label:"te amo", total:stats.totalTeAmo, lead:leader(function(p){ return p.teAmo; })}];
+    var items = [{key:"teAmo", label:"te amo", total:stats.totalTeAmo,
+      lead:leader(function(p){ return p.teAmo; })}];
     AFFECTION_DEFS.forEach(function(def){
-      items.push({label:def.label, total:stats.affection[def.key],
+      items.push({key:def.key, label:def.label, total:stats.affection[def.key],
         lead:leader(function(p){ return p.affection[def.key]; })});
     });
     $("affectionGrid").innerHTML = items.map(function(it){
-      return '<div class="aff-cell"><div class="v">' + fmt(it.total) + '×</div>' +
+      return '<button type="button" class="aff-cell" data-occ="' + it.key + '" aria-expanded="false"' +
+        (it.total ? '' : ' disabled') + '>' +
+        '<div class="v">' + fmt(it.total) + '×</div>' +
         '<div class="l">“' + esc(it.label) + '”</div>' +
-        '<div class="who">' + (it.lead ? "quem mais diz: " + esc(it.lead.name) : "ninguém disse ainda") + '</div></div>';
+        '<div class="who">' + (it.lead ? "quem mais diz: " + esc(it.lead.name) : "ninguém disse ainda") + '</div>' +
+        (it.total ? '<div class="tap">tocar pra ver onde</div>' : '') +
+      '</button>';
     }).join("");
+  }
+
+  /* Lista de conferência: data, quem disse e o trecho com o termo
+     destacado, gerada aqui no aparelho a partir da própria conversa.
+     O total do cabeçalho é o tamanho da lista — o mesmo número do cartão. */
+  function renderOccurrences(){
+    var panel = $("occPanel");
+    if (!current || !occState.key){
+      panel.className = "occ-panel";
+      panel.innerHTML = "";
+      return;
+    }
+    var key = occState.key;
+    var list = (current.occurrences && current.occurrences[key]) || [];
+    var label = OCC_LABELS[key] || key;
+    var shown = Math.min(occState.shown, list.length);
+    function pad2(n){ return String(n).padStart(2, "0"); }
+    var itemsHtml = list.slice(0, shown).map(function(o){
+      return '<div class="occ-item">' +
+        '<div class="occ-meta">' + esc(o.sender) + ' · ' + fmtDate(o.date) + ' · ' +
+          pad2(o.date.getHours()) + ':' + pad2(o.date.getMinutes()) + '</div>' +
+        '<div class="occ-snip">' + esc(o.before) + '<mark>' + esc(o.match) + '</mark>' +
+          esc(o.after) + '</div>' +
+      '</div>';
+    }).join("");
+    panel.innerHTML =
+      '<div class="occ-head"><div>' +
+        '<h4>Onde apareceu “' + esc(label) + '” — ' + fmt(list.length) + '×</h4>' +
+        '<p>Em ordem de data, só do texto digitado. Trechos da sua conversa, ' +
+          'mostrados aqui no seu aparelho — nada é enviado.' +
+          (list.length > shown ? ' Mostrando ' + fmt(shown) + ' de ' + fmt(list.length) + '.' : '') +
+        '</p>' +
+      '</div>' +
+      '<button type="button" class="occ-close" data-occ-close>Fechar</button></div>' +
+      (list.length
+        ? '<div class="occ-list">' + itemsHtml + '</div>' +
+          (list.length > shown
+            ? '<button type="button" class="occ-more" data-occ-more>Mostrar mais (' +
+              fmt(list.length - shown) + ' restantes)</button>'
+            : '')
+        : '<p class="occ-empty">Nenhuma ocorrência no texto digitado.</p>');
+    panel.className = "occ-panel show";
+    document.querySelectorAll("[data-occ]").forEach(function(btn){
+      btn.setAttribute("aria-expanded",
+        btn.getAttribute("data-occ") === key ? "true" : "false");
+    });
+  }
+
+  function toggleOccurrences(key, scroll){
+    if (occState.key === key && !scroll){
+      occState = {key:null, shown:30};
+      document.querySelectorAll("[data-occ]").forEach(function(btn){
+        btn.setAttribute("aria-expanded", "false");
+      });
+      renderOccurrences();
+      return;
+    }
+    if (occState.key !== key) occState = {key:key, shown:30};
+    renderOccurrences();
+    if (scroll){
+      $("occPanel").scrollIntoView({behavior:"smooth", block:"start"});
+    }
   }
 
   function renderResponseDist(stats){
@@ -2639,6 +2854,29 @@
     setTimeout(function(){ input.click(); }, 450);
   });
 
+  document.addEventListener("click", function(e){
+    if (!e.target.closest) return;
+    var more = e.target.closest("[data-occ-more]");
+    if (more){
+      occState.shown += 70;
+      renderOccurrences();
+      return;
+    }
+    if (e.target.closest("[data-occ-close]")){
+      occState = {key:null, shown:30};
+      document.querySelectorAll("[data-occ]").forEach(function(btn){
+        btn.setAttribute("aria-expanded", "false");
+      });
+      renderOccurrences();
+      return;
+    }
+    var btn = e.target.closest("[data-occ]");
+    if (btn && !btn.disabled){
+      // o cartão grande do topo abre e rola até a lista; as células de
+      // carinho alternam abrir/fechar no lugar
+      toggleOccurrences(btn.getAttribute("data-occ"), btn.classList.contains("stat"));
+    }
+  });
   $("downloadBtn").addEventListener("click", downloadCard);
   $("shareBtn").addEventListener("click", shareCard);
   $("pdfBtn").addEventListener("click", downloadPdf);
